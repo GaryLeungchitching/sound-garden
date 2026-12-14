@@ -1,0 +1,29 @@
+/* 录音前的四种花型。 */
+.creator-entry-card { width: min(100%,760px); max-height: calc(100vh - 38px); overflow-y: auto; }
+.creator-entry h2 { margin-top: 14px; font-size: clamp(30px,3.7vw,43px); }
+.creator-entry p { margin-bottom: 19px; }
+.flower-form-fieldset { min-width: 0; margin: 0 0 22px; padding: 0; border: 0; }
+.flower-form-fieldset legend { margin-bottom: 10px; color: #e9fffa; font-size: 13px; font-weight: 650; }
+.flower-form-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; }
+.flower-form-option { position: relative; display: block !important; margin: 0 !important; cursor: pointer; }
+.flower-form-option input { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; opacity: 0; }
+.flower-form-card-body { display: flex; min-height: 160px; flex-direction: column; align-items: center; padding: 9px 7px 12px; border: 1px solid rgba(163,231,226,.38); border-radius: 13px; background: linear-gradient(150deg,rgba(235,255,253,.12),rgba(129,195,217,.07)); text-align: center; transition: border-color .2s,background .2s,transform .2s,box-shadow .2s; }
+.flower-form-card-body img { display: block; width: min(100%,95px); height: 94px; object-fit: contain; filter: drop-shadow(0 5px 10px rgba(2,23,35,.35)); }
+.flower-form-card-body strong { display: block; margin-top: 2px; color: #f4fffc; font-size: 15px; font-weight: 650; }
+.flower-form-card-body small { display: block; margin-top: 3px; color: #b4d8d9; font-size: 11px; line-height: 1.4; }
+.flower-form-option:hover .flower-form-card-body { transform: translateY(-2px); border-color: rgba(166,251,239,.8); }
+.flower-form-option input:checked + .flower-form-card-body { border-color: #a4fff0; background: linear-gradient(145deg,rgba(129,236,225,.26),rgba(174,156,232,.22)); box-shadow: inset 0 0 0 1px rgba(195,255,246,.27),0 0 22px rgba(83,222,214,.16); }
+.flower-form-option input:focus-visible + .flower-form-card-body { outline: 2px solid #a4fff0; outline-offset: 3px; }
+
+/* 茎先长出；每种花冠以符合轮廓的方式舒展。 */
+.plant.form-star.is-new .plant-blossom { animation: star-open 1.5s cubic-bezier(.18,.75,.2,1) both; animation-delay: 1.02s; }
+.plant.form-cup .plant-blossom { transform-origin: 0px 74px; }
+.plant.form-cup.is-new .plant-blossom { animation: cup-open 1.55s cubic-bezier(.2,.72,.24,1) both; animation-delay: 1.02s; }
+.plant.form-bells .plant-blossom { transform-origin: 0px -74px; }
+.plant.form-bells.is-new .plant-blossom { animation: bells-open 1.6s cubic-bezier(.2,.76,.2,1) both; animation-delay: 1.02s; }
+@keyframes star-open { 0% { opacity: 0; transform: scale(.16) rotate(-48deg); } 68% { opacity: 1; transform: scale(1.11) rotate(7deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes cup-open { 0% { opacity: 0; transform: scale(.32,.1) translateY(24px); } 68% { opacity: 1; transform: scale(1.04,1.09) translateY(-3px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+@keyframes bells-open { 0% { opacity: 0; transform: scale(.28,.16) translateY(-30px) rotate(-10deg); } 66% { opacity: 1; transform: scale(1.03) translateY(4px) rotate(4deg); } 100% { opacity: 1; transform: scale(1) translateY(0) rotate(0); } }
+
+@media (max-width:650px) { .flower-form-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }.flower-form-card-body { min-height: 137px; }.flower-form-card-body img { height: 72px; }.creator-entry-card { padding: 23px; } }
+@media (prefers-reduced-motion:reduce) { .plant.form-star.is-new .plant-blossom,.plant.form-cup.is-new .plant-blossom,.plant.form-bells.is-new .plant-blossom { animation-duration: .01ms !important; animation-delay: 0ms !important; } }

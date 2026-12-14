@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="2520" viewBox="0 0 1400 2520">
+<defs>
+<linearGradient id="bg" x2="1" y2="1"><stop stop-color="#081522"/><stop offset="1" stop-color="#10283a"/></linearGradient>
+<linearGradient id="accent" x2="1" y2="0"><stop stop-color="#65ded4"/><stop offset="1" stop-color="#cf9ee9"/></linearGradient>
+<marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8z" fill="#72d4d5"/></marker>
+</defs><rect width="1400" height="2520" fill="url(#bg)"/>
+<circle cx="1300" cy="110" r="240" fill="#29616c" opacity=".10"/><circle cx="80" cy="1450" r="280" fill="#7c58ab" opacity=".06"/>
+<g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<text x="80" y="105" fill="#f6fbfd" font-size="64" font-weight="700">声 生 未 来</text>
+<text x="82" y="162" fill="#a8dcd9" font-size="34" font-weight="400">声音花园 · 项目工作流程</text>
+<text x="82" y="204" fill="#9db2c0" font-size="24" font-weight="400">从一次发声，到一座共同生长的未来花园</text>
+<rect x="80" y="234" width="1240" height="3" fill="url(#accent)"/>
+<text x="85" y="297" fill="#64d9d1" font-size="24" font-weight="700">01</text>
+<text x="150" y="297" fill="#f2f8fa" font-size="36" font-weight="700">选择地点 · 发起参与</text>
+<text x="150" y="336" fill="#a5b8c7" font-size="23" font-weight="400">实体按钮与网页操作提供两种入口</text>
+<rect x="85" y="365" width="1230" height="300" rx="30" fill="#142332" stroke="#a981c7" stroke-width="2" stroke-dasharray="12 8"/>
+<rect x="112" y="383" width="125" height="38" rx="19" fill="#102833" stroke="#cfafe8" stroke-width="2" />
+<text x="128" y="410" fill="#cfafe8" font-size="19" font-weight="600">拟开发</text>
+<text x="112" y="457" fill="#f0e6fa" font-size="33" font-weight="700">实体地图台</text>
+<text x="112" y="500" fill="#c3d2db" font-size="26" font-weight="400">3 个地点按钮 ＋ 播种按钮</text>
+<rect x="575" y="410" width="275" height="92" rx="25" fill="#241f35" stroke="#9370af" stroke-width="2" />
+<text x="612" y="468" fill="#f0e9f5" font-size="25" font-weight="600">ESP32 读取按键</text>
+<rect x="951" y="410" width="320" height="92" rx="25" fill="#241f35" stroke="#9370af" stroke-width="2" />
+<text x="982" y="468" fill="#f0e9f5" font-size="27" font-weight="600">本地连接程序</text>
+<path d="M470 455 L560 455" fill="none" stroke="#72d4d5" stroke-width="4" marker-end="url(#arrow)"/>
+<path d="M855 455 L936 455" fill="none" stroke="#72d4d5" stroke-width="4" marker-end="url(#arrow)"/>
+<text x="112" y="559" fill="#bacbd4" font-size="25" font-weight="400">地点：二校门  /  西门  /  新土木馆</text>
+<text x="112" y="605" fill="#8de0d5" font-size="25" font-weight="600">电脑网页也可直接点击选择和操作（已实现）</text>
+<path d="M700 665 L700 710" fill="none" stroke="#72d4d5" stroke-width="4" marker-end="url(#arrow)"/>
+<text x="85" y="762" fill="#64d9d1" font-size="24" font-weight="700">02</text>
+<text x="150" y="762" fill="#f2f8fa" font-size="36" font-weight="700">选择花型，录制声音</text>
+<text x="150" y="801" fill="#a5b8c7" font-size="23" font-weight="400">一位观众的一次参与</text>
+<rect x="85" y="825" width="1230" height="186" rx="25" fill="#102333" stroke="#315166" stroke-width="2" />
+<rect x="112" y="843" width="125" height="38" rx="19" fill="#102833" stroke="#81ded6" stroke-width="2" />
+<text x="128" y="870" fill="#81ded6" font-size="19" font-weight="600">已实现</text>
+<text x="112" y="922" fill="#f2f8fa" font-size="31" font-weight="700">网页选择花型并署名</text>
+<text x="112" y="971" fill="#b8ced8" font-size="26" font-weight="400">确认录音 → 对麦克风说话或哼唱约 5 秒</text>
+<rect x="835" y="850" width="432" height="122" rx="25" fill="#13313a" stroke="#3b7580" stroke-width="2" />
+<text x="864" y="899" fill="#a8f0e3" font-size="30" font-weight="700">麦克风 → 电脑</text>
+<text x="864" y="941" fill="#b9d3d5" font-size="23" font-weight="400">声音直接进入电脑</text>
+<path d="M700 1011 L700 1056" fill="none" stroke="#72d4d5" stroke-width="4" marker-end="url(#arrow)"/>
+<text x="85" y="1108" fill="#64d9d1" font-size="24" font-weight="700">03</text>
+<text x="150" y="1108" fill="#f2f8fa" font-size="36" font-weight="700">数字化与声音特征提取</text>
+<text x="150" y="1147" fill="#a5b8c7" font-size="23" font-weight="400">电脑获取数字音频数据，分析发声特征</text>
+<rect x="85" y="1172" width="1230" height="132" rx="25" fill="#102333" stroke="#315166" stroke-width="2" />
+<text x="116" y="1227" fill="#f2f8fa" font-size="32" font-weight="700">声音信号 → 采样数据 → 分段分析</text>
+<text x="116" y="1271" fill="#aec4d0" font-size="25" font-weight="400">响度使用相对值；基频仅采用可靠的估计结果</text>
+<path d="M700 1304 L700 1340 L380 1340 L380 1370" fill="none" stroke="#72d4d5" stroke-width="4" marker-end="url(#arrow)"/><path d="M700 1340 L1020 1340 L1020 1370" fill="none" stroke="#72d4d5" stroke-width="4" marker-end="url(#arrow)"/>
+<rect x="85" y="1380" width="590" height="255" rx="25" fill="#102a36" stroke="#458b91" stroke-width="2" />
+<rect x="112" y="1400" width="108" height="38" rx="19" fill="#102833" stroke="#81ded6" stroke-width="2" />
+<text x="128" y="1427" fill="#81ded6" font-size="19" font-weight="600">响度</text>
+<text x="112" y="1478" fill="#edfafa" font-size="30" font-weight="700">有效发声段的平均响度</text>
+<text x="112" y="1526" fill="#b1cbd2" font-size="24" font-weight="400">反映采集声音的相对强弱</text>
+<text x="112" y="1593" fill="#8ee4da" font-size="29" font-weight="700">映射 → 花朵大小</text>
+<rect x="725" y="1380" width="590" height="255" rx="25" fill="#242336" stroke="#9874b4" stroke-width="2" />
+<rect x="752" y="1400" width="108" height="38" rx="19" fill="#102833" stroke="#cfafe8" stroke-width="2" />
+<text x="768" y="1427" fill="#cfafe8" font-size="19" font-weight="600">基频</text>
+<text x="752" y="1478" fill="#f4effa" font-size="30" font-weight="700">可靠基频的统计特征</text>
+<text x="752" y="1526" fill="#c5b8d4" font-size="24" font-weight="400">低位 / 中位 / 高位基频</text>
+<text x="752" y="1593" fill="#d4b6ee" font-size="27" font-weight="700">映射 → 主色 · 流光 · 强调色</text>
+<path d="M380 1635 L380 1670 L700 1670 M1020 1635 L1020 1670 L700 1670 L700 1704" fill="none" stroke="#72d4d5" stroke-width="4" marker-end="url(#arrow)"/>
+<text x="85" y="1762" fill="#64d9d1" font-size="24" font-weight="700">04</text>
+<text x="150" y="1762" fill="#f2f8fa" font-size="36" font-weight="700">视觉映射 · 花朵生长</text>
+<text x="150" y="1801" fill="#a5b8c7" font-size="23" font-weight="400">声音特征与预先设计的规则共同决定视觉效果</text>
+<rect x="85" y="1822" width="1230" height="175" rx="25" fill="#102e37" stroke="#4f8e8d" stroke-width="2" />
+<text x="116" y="1884" fill="#effcf8" font-size="32" font-weight="700">花型选择 ＋ 大小映射 ＋ 色彩映射</text>
+<text x="116" y="1934" fill="#b8d8d6" font-size="26" font-weight="400">数字花在所选地点的未来校园中生长、绽放</text>
+<text x="116" y="1973" fill="#83c8c3" font-size="22" font-weight="400">映射为设计规则，不进行情绪识别</text>
+<path d="M700 1997 L700 2032 L390 2032 L390 2064" fill="none" stroke="#72d4d5" stroke-width="4" marker-end="url(#arrow)"/><path d="M700 2032 L1020 2032 L1020 2064" fill="none" stroke="#72d4d5" stroke-width="4" marker-end="url(#arrow)"/>
+<rect x="85" y="2075" width="590" height="235" rx="25" fill="#102b34" stroke="#448b89" stroke-width="2" />
+<rect x="112" y="2095" width="125" height="38" rx="19" fill="#102833" stroke="#81ded6" stroke-width="2" />
+<text x="128" y="2122" fill="#81ded6" font-size="19" font-weight="600">已实现</text>
+<text x="112" y="2172" fill="#edfafa" font-size="29" font-weight="700">多人依次共创花园</text>
+<text x="112" y="2219" fill="#b9cfd3" font-size="24" font-weight="400">花园满后收录至本地展馆</text>
+<text x="112" y="2262" fill="#b9cfd3" font-size="24" font-weight="400">各地点独立保存</text>
+<rect x="725" y="2075" width="590" height="235" rx="25" fill="#242234" stroke="#a981c7" stroke-width="2" stroke-dasharray="12 8"/>
+<rect x="752" y="2095" width="125" height="38" rx="19" fill="#102833" stroke="#cfafe8" stroke-width="2" />
+<text x="768" y="2122" fill="#cfafe8" font-size="19" font-weight="600">拟开发</text>
+<text x="752" y="2160" fill="#f2eafa" font-size="25" font-weight="700">网页绽放 → 本地连接程序</text>
+<text x="752" y="2201" fill="#e6d9ef" font-size="24" font-weight="400">→ ESP32 → 电子开关 → 单色花灯</text>
+<text x="752" y="2242" fill="#c7b7d0" font-size="22" font-weight="400">花灯同步亮约 3 秒；由 5V 电源供电</text>
+<text x="752" y="2279" fill="#c7b7d0" font-size="21" font-weight="400">ESP32 只输出开关信号</text>
+<rect x="80" y="2370" width="1240" height="2" fill="#355165"/>
+<text x="85" y="2421" fill="#9db2c0" font-size="22" font-weight="400">已实现：网页声音花园与本地展馆     /     拟开发：实体按键与花灯联动</text>
+<text x="85" y="2463" fill="#7694a4" font-size="22" font-weight="400">声音花园 · 未来校园公共空间交互原型</text>
+</g></svg>

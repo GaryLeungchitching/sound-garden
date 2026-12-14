@@ -1,0 +1,59 @@
+body[data-campus-scene] .garden-canvas-wrap { background: radial-gradient(ellipse at center,#203142,#0a1420 76%); }
+body[data-campus-scene] .garden-canvas-wrap::before { display: none; }
+body[data-campus-scene] .garden-canvas { overflow: hidden; }
+.garden-depth { position:absolute; inset:0; z-index:0; margin:auto; display:block; pointer-events:none; }
+/* 首帧成功后才切换显示，SVG 的命中区域、键盘焦点和定位框始终保留。 */
+.has-depth #gardenBackground, .has-depth .garden-ground-contrast { visibility:hidden; }
+.has-depth #gardenPlants .plant { opacity:0; }
+.has-depth #gardenPlants .plant:focus-visible { opacity:1; }
+.has-depth #gardenPlants .plant:focus-visible > :not(.plant-ground-ring) { opacity:0; }
+.has-depth #gardenPlants .plant:focus-visible .plant-ground-ring { stroke:white; stroke-width:5; opacity:1; }
+body[data-campus-scene] #gardenBackground[hidden] { display: none; }
+body[data-campus-scene] .topline { background:#142735; }
+body[data-campus-scene] .garden-sidebar { background:linear-gradient(160deg,#213347,#142636 65%,#101f2e); }
+body[data-campus-scene] .canvas-intro { background:radial-gradient(ellipse at center,rgba(9,20,39,.22),rgba(6,18,34,.62)); }
+body[data-campus-scene] .canvas-meta { padding:6px 10px; border-radius:7px; background:#0b1727c9; color:#fff8ec; font-size:12px; letter-spacing:.03em; }
+body[data-campus-scene] .plant-blossom { filter:drop-shadow(0 2px 3px #050d22) drop-shadow(0 0 3px var(--plant-glow,#ffd775)); }
+body[data-campus-scene] .garden-ground-contrast {display:block;}
+.plant-ground-ring {fill:none;stroke:var(--plant-glow,#ffd775);stroke-width:1.4;stroke-dasharray:14 8;opacity:.8;}
+.plant-ground-trace {fill:none;stroke:var(--plant-glow,#ffd775);stroke-width:2;opacity:.7;}
+.plant.is-new .plant-ground-ring {transform-box:fill-box;transform-origin:center;animation:ground-arrival 2.7s ease-out both;}
+@keyframes ground-arrival {from {opacity:0;transform:scale(.3);} 35% {opacity:1;} to {opacity:.8;transform:scale(1);} }
+@media(prefers-reduced-motion:reduce) {.plant.is-new .plant-ground-ring {animation:none;}}
+body[data-campus-scene] .plant-stem-photo { filter:brightness(1.3) saturate(1.2) drop-shadow(0 1px 2px #07101e); }
+body[data-campus-scene] .plant-flower-photo { filter:none; }
+body[data-campus-scene] .plant-blossom > circle:not(.plant-core) { opacity:.65; }
+body[data-campus-scene] .plant-ground-shadow { opacity:.85; }
+.plant-emitter { fill:#101824c9; stroke:var(--plant-glow,#ffd775); stroke-width:1.7; filter:drop-shadow(0 0 4px var(--plant-glow,#ffd775)); }
+.scene-preview-button { min-height:38px; margin-top:12px; border-color:#e2bc7755; color:#ffdfaa; font-size:12px; }
+.scene-preview-button[hidden] { display:none; }
+.scene-preview-button[aria-pressed="true"] { border-color:#ffd594; background:#ffbf4320; }
+.scene-preview-label { position:absolute; z-index:2; top:16px; left:20px; padding:7px 12px; border:1px solid #ffdc9a77; border-radius:8px; background:#111c2de6; color:#ffe6b4; font-size:13px; pointer-events:none; }
+.scene-preview-label[hidden] { display:none; }
+body[data-campus-scene] .sidebar-bottom p { font-size:12px; }
+.location-thumbnail { object-fit:cover; border-radius:7px; height:59px; }
+body[data-campus-scene] .flower-swatch::after { display:none; }
+body[data-campus-scene] .flower-swatch.is-texture-fallback::after { display:block; }
+.intro-actions {display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:30px;}
+.intro-actions .enter-button {margin-top:0;}
+.entry-sound-toggle {display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:4px 10px;border:1px solid #a3f2ff55;border-radius:999px;color:#c7eaf5;background:#0a203d88;font:inherit;font-size:12px;cursor:pointer;}
+.entry-sound-toggle[aria-pressed="false"] {color:#9bafbd;border-color:#97a9bb55;}
+.entry-sound-toggle:focus-visible {outline:2px solid #96eaff;outline-offset:3px;}
+@media(max-width:760px) {
+  .intro-actions {flex-direction:row;justify-content:center;gap:8px;margin-top:12px;}
+  body[data-campus-scene] .garden-view { display:flex; flex-direction:column; height:auto; min-height:0; }
+  body[data-campus-scene] .garden-canvas-wrap { width:100%; height:auto; min-height:0; aspect-ratio:7/4; }
+  body[data-campus-scene] .garden-canvas { position:absolute; inset:0; }
+  body[data-campus-scene] .garden-sidebar { display:grid; grid-template-columns:1fr 1fr; gap:18px; min-height:0; padding:22px 18px; }
+  body[data-campus-scene] .sidebar-record { margin:0; }
+  body[data-campus-scene] .sidebar-orb { display:none; }
+  body[data-campus-scene] .sidebar-bottom { grid-column:1/-1; }
+  body[data-campus-scene] .canvas-intro { padding:14px; }
+  body[data-campus-scene] .canvas-intro h1 { margin:8px 0; font-size:clamp(27px,6vw,45px); line-height:1.15; }
+  body[data-campus-scene] .canvas-intro p { font-size:12px; line-height:1.5; }
+  body[data-campus-scene] .enter-button { min-height:34px; min-width:130px; font-size:12px; }
+  body[data-campus-scene] .intro-actions .enter-button { margin-top:0; }
+  body[data-campus-scene] .canvas-kicker { font-size:10px; }
+  body[data-campus-scene] .canvas-meta { right:8px; bottom:7px; font-size:10px; padding:4px 6px; }
+  .scene-preview-label { top:8px; left:8px; padding:5px 8px; font-size:10px; }
+}

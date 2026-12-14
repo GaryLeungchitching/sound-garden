@@ -1,0 +1,1099 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071c27">
+  <title>声音花园</title>
+  <script>
+    // 场景链接只在选点时带入口片段。地址栏里的场景链接再次打开时回到地图。
+    if (location.hash === "#enter") {
+      history.replaceState(null, "", location.pathname + location.search);
+    } else {
+      document.documentElement.hidden = true;
+      location.replace("index.html");
+    }
+  </script>
+  <link rel="stylesheet" href="声音花园_排版.css?v=story-2026">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #203e32;
+      --muted: #6d7c70;
+      --green: #4d8062;
+      --green-dark: #315d47;
+      --leaf: #c7d9bd;
+      --cream: #f7f4e8;
+      --card: rgba(255, 255, 255, .76);
+      --line: #e3e8dc;
+      --peach: #efb59c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 10% 12%, rgba(211, 226, 199, .48), transparent 30rem),
+        radial-gradient(ellipse at 90% 84%, rgba(246, 218, 195, .38), transparent 28rem),
+        var(--cream);
+    }
+
+    button { font: inherit; }
+
+    .page {
+      width: min(100% - 32px, 1160px);
+      margin: 0 auto;
+      padding: 32px 0 40px;
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      gap: 18px;
+    }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 42px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--green-dark);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: .08em;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border: 1px solid #dbe5d5;
+      border-radius: 50%;
+      background: rgba(255,255,255,.64);
+    }
+
+    .prototype-tag {
+      padding: 7px 12px;
+      border: 1px solid #e1e7dc;
+      border-radius: 999px;
+      color: var(--muted);
+      background: rgba(255,255,255,.55);
+      font-size: 12px;
+    }
+
+    header { max-width: 650px; margin: 0 auto 28px; text-align: center; }
+
+    h1 {
+      margin: 0;
+      color: var(--ink);
+      font-size: clamp(30px, 5vw, 46px);
+      font-weight: 650;
+      letter-spacing: .04em;
+    }
+
+    .intro {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(22px, 5vw, 44px);
+      border: 1px solid rgba(217, 226, 211, .9);
+      border-radius: 28px;
+      background: var(--card);
+      box-shadow: 0 22px 60px rgba(55, 82, 62, .08);
+    }
+
+    .card::before, .card::after {
+      position: absolute;
+      z-index: 0;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      background: rgba(220, 232, 210, .3);
+      content: "";
+      pointer-events: none;
+    }
+
+    .card::before { top: -130px; right: -80px; }
+    .card::after { bottom: -155px; left: -110px; background: rgba(247, 224, 205, .27); }
+
+    .card-content { position: relative; z-index: 1; }
+
+    .status-row {
+      display: flex;
+      min-height: 28px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #b4bdb4;
+      box-shadow: 0 0 0 4px rgba(180, 189, 180, .14);
+    }
+
+    .status-row[data-state="listening"] .status-dot {
+      background: #6da477;
+      box-shadow: 0 0 0 4px rgba(109, 164, 119, .16);
+      animation: breathe 1.7s ease-in-out infinite;
+    }
+
+    .status-row[data-state="error"] .status-dot {
+      background: #cf856f;
+      box-shadow: 0 0 0 4px rgba(207, 133, 111, .14);
+    }
+
+    @keyframes breathe { 50% { box-shadow: 0 0 0 8px rgba(109, 164, 119, .04); } }
+
+    .visualizer {
+      display: grid;
+      min-height: 250px;
+      place-items: center;
+      padding: 22px 0 16px;
+    }
+
+    .sound-orb {
+      display: grid;
+      width: 174px;
+      height: 174px;
+      place-items: center;
+      border: 1px solid rgba(130, 166, 129, .34);
+      border-radius: 50%;
+      background: radial-gradient(circle at 36% 30%, #fffef8 0 18%, #e8f0df 62%, #d4e3ca 100%);
+      box-shadow: 0 0 0 12px rgba(219, 232, 211, .26), 0 16px 38px rgba(62, 105, 74, .12);
+      transform: scale(var(--orb-scale, 1));
+      transition: transform 110ms ease-out, box-shadow 180ms ease-out;
+    }
+
+    .sound-orb[data-active="true"] {
+      box-shadow: 0 0 0 12px rgba(219, 232, 211, .26), 0 0 0 25px rgba(219, 232, 211, .13), 0 16px 38px rgba(62, 105, 74, .12);
+    }
+
+    .orb-inner { text-align: center; }
+
+    .orb-value {
+      display: block;
+      color: var(--green-dark);
+      font-size: 38px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 650;
+      line-height: 1.15;
+    }
+
+    .orb-label {
+      display: block;
+      margin-top: 7px;
+      color: #6d826f;
+      font-size: 13px;
+      letter-spacing: .08em;
+    }
+
+    .meter-heading {
+      display: flex;
+      justify-content: space-between;
+      margin: 0 2px 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .meter {
+      height: 16px;
+      overflow: hidden;
+      padding: 3px;
+      border: 1px solid #e3e9df;
+      border-radius: 999px;
+      background: #edf0e9;
+    }
+
+    .meter-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #98bd8f 0%, #70a779 60%, #e5b594 100%);
+      transition: width 90ms linear;
+    }
+
+    .frequency-panel {
+      margin-top: 25px;
+      padding: 19px 21px 18px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(248, 251, 246, .78);
+    }
+
+    .frequency-top {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .frequency-eyebrow {
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .13em;
+    }
+
+    .frequency-title {
+      margin: 5px 0 0;
+      font-size: 17px;
+      font-weight: 650;
+    }
+
+    .frequency-reading {
+      color: var(--green-dark);
+      font-size: 30px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .frequency-reading small {
+      margin-left: 4px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .frequency-note {
+      margin: 8px 0 17px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .band-list { display: grid; gap: 9px; }
+
+    .band-row {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .band-label {
+      color: #607565;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .band-track {
+      height: 8px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #e8eee4;
+    }
+
+    .band-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: #8fb58c;
+      transition: width 110ms linear;
+    }
+
+    .band-row:nth-child(2) .band-fill { background: #93bbaa; }
+    .band-row:nth-child(3) .band-fill { background: var(--peach); }
+
+    .message {
+      min-height: 44px;
+      max-width: 580px;
+      margin: 15px auto 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+      text-align: center;
+    }
+
+    .message[data-kind="error"] { color: #9f5748; }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .button {
+      min-width: 142px;
+      min-height: 48px;
+      padding: 0 22px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 650;
+      transition: background .18s ease, transform .18s ease, opacity .18s ease;
+    }
+
+    .button:not(:disabled):hover { transform: translateY(-1px); }
+    .button:focus-visible { outline: 3px solid #a7c3a0; outline-offset: 3px; }
+
+    .button-primary {
+      color: white;
+      background: var(--green);
+      box-shadow: 0 8px 18px rgba(62, 112, 76, .18);
+    }
+
+    .button-primary:not(:disabled):hover { background: var(--green-dark); }
+
+    .button-secondary {
+      color: var(--green-dark);
+      border-color: #dce5d8;
+      background: rgba(255,255,255,.72);
+    }
+
+    .button:disabled { cursor: not-allowed; opacity: .48; }
+
+    .privacy-note {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 24px 0 0;
+      color: #758275;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .history-heading { margin-bottom: 17px; }
+
+    .history-eyebrow {
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .13em;
+    }
+
+    .history-title {
+      margin: 7px 0 6px;
+      font-size: 23px;
+      font-weight: 650;
+    }
+
+    .history-description {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .history-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1px solid #e3eade;
+      border-radius: 13px;
+      background: rgba(238, 246, 235, .7);
+      color: var(--green-dark);
+      font-size: 13px;
+    }
+
+    .history-summary strong { font-size: 18px; font-variant-numeric: tabular-nums; }
+    .history-summary span:last-child { color: var(--muted); font-size: 12px; text-align: right; }
+
+    .chart-card {
+      margin-top: 12px;
+      padding: 13px 13px 10px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: rgba(255, 255, 255, .65);
+    }
+
+    .chart-heading {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: #577060;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .chart-heading small { color: var(--muted); font-size: 11px; font-weight: 400; }
+
+    .history-chart {
+      display: block;
+      width: 100%;
+      height: 135px;
+      margin-top: 8px;
+    }
+
+    .history-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 15px 0 16px;
+    }
+
+    .history-actions .button {
+      flex: 1 1 42%;
+      min-width: 120px;
+      min-height: 42px;
+      padding: 0 10px;
+      font-size: 13px;
+    }
+
+    .capture-progress {
+      height: 8px;
+      overflow: hidden;
+      margin-top: 14px;
+      border-radius: 999px;
+      background: #e5ece2;
+    }
+
+    .capture-progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #7fac83, #e5b594);
+      transition: width 70ms linear;
+    }
+
+    .archive-list {
+      display: grid;
+      max-height: 186px;
+      overflow: auto;
+      gap: 8px;
+      margin: 12px 0 16px;
+    }
+
+    .archive-item {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .6);
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .archive-item[aria-pressed="true"] {
+      border-color: #80a889;
+      background: #edf5e9;
+    }
+
+    .archive-item strong { display: block; font-size: 13px; }
+    .archive-item span { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .archive-empty { margin: 0; color: var(--muted); font-size: 12px; }
+
+    .playback-label { display: block; margin: 0 2px 7px; color: #577060; font-size: 13px; font-weight: 650; }
+    .playback { display: block; width: 100%; margin-bottom: 15px; }
+
+    .flower-mapping {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      min-height: 150px;
+      margin: 14px 0;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: rgba(250, 251, 247, .75);
+    }
+
+    .flower-swatch {
+      flex: none;
+      width: var(--flower-size, 62px);
+      height: var(--flower-size, 62px);
+      max-width: 165px;
+      max-height: 165px;
+      border: 1px solid rgba(45, 70, 47, .12);
+      border-radius: 45% 55% 52% 48%;
+      background: var(--flower-color, #a8b9a5);
+      box-shadow: 0 0 0 7px rgba(207, 223, 204, .3), inset 12px 10px 22px rgba(255,255,255,.28);
+    }
+
+    .flower-mapping strong { display: block; font-size: 13px; }
+    .flower-mapping p { margin: 6px 0 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
+
+    .records-heading {
+      display: flex;
+      justify-content: space-between;
+      margin: 0 2px 8px;
+      color: #577060;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .records-heading span:last-child { color: var(--muted); font-size: 11px; font-weight: 400; }
+
+    .records-scroll {
+      max-height: 237px;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: rgba(255, 255, 255, .58);
+    }
+
+    .records-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      text-align: left;
+    }
+
+    .records-table th,
+    .records-table td { padding: 9px 10px; border-bottom: 1px solid #e9eee6; white-space: nowrap; }
+
+    .records-table th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      color: var(--muted);
+      background: #f5f8f1;
+      font-weight: 550;
+    }
+
+    .records-table tr:last-child td { border-bottom: 0; }
+    .records-table td:first-child { color: var(--muted); }
+    .records-empty { color: var(--muted); text-align: center; }
+
+    .history-note {
+      margin: 12px 0 0;
+      color: #758275;
+      font-size: 11px;
+      line-height: 1.65;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .step {
+      padding: 16px 14px;
+      border: 1px solid rgba(224, 230, 219, .9);
+      border-radius: 16px;
+      background: rgba(255,255,255,.47);
+    }
+
+    .step-number { color: #719176; font-size: 11px; font-weight: 700; letter-spacing: .1em; }
+    .step-text { margin-top: 5px; color: #506657; font-size: 13px; line-height: 1.55; }
+
+    .footer-note {
+      margin: 20px 0 0;
+      color: #839084;
+      font-size: 12px;
+      line-height: 1.65;
+      text-align: center;
+    }
+
+    @media (max-width: 880px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      .page { width: min(100% - 22px, 1160px); padding-top: 18px; }
+      .topline { margin-bottom: 28px; }
+      .card { border-radius: 22px; }
+      .visualizer { min-height: 220px; }
+      .sound-orb { width: 150px; height: 150px; }
+      .steps { grid-template-columns: 1fr; gap: 8px; }
+      .step { display: flex; align-items: baseline; gap: 12px; padding: 11px 13px; }
+      .step-text { margin-top: 0; }
+      .button { min-width: 0; flex: 1; padding: 0 14px; }
+      .frequency-panel { padding: 16px; }
+      .frequency-reading { font-size: 25px; }
+      .band-row { grid-template-columns: 112px 1fr; gap: 8px; }
+      .records-table th, .records-table td { padding: 8px 7px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+  <link rel="stylesheet" href="声音花园_未来花园.css?v=map-entry-1">
+  <link rel="stylesheet" href="声音花园_共创画布.css?v=map-entry-1">
+  <link rel="stylesheet" href="声音花园_历史展馆.css?v=map-entry-1">
+  <link rel="stylesheet" href="声音花园_花型.css?v=map-entry-1">
+  <link rel="stylesheet" href="声音花园_校园导航.css">
+  <link rel="stylesheet" href="声音花园_校园场景.css?v=depth-1">
+  <link rel="stylesheet" href="声音花园_创作故事.css?v=screening-1">
+  <link rel="stylesheet" href="声音花园_概念宣传片.css?v=1">
+</head>
+<body>
+  <main class="page">
+    <div class="topline">
+      <div class="brand">
+        <a class="campus-home" id="campusHome" href="index.html" aria-label="返回校园地图"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m9 4-6 3v14l6-3 6 3 6-3V4l-6 3-6-3ZM9 4v14M15 7v14"/></svg><span>校园地图</span></a>
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20v-8"/><path d="M12 15c-4.2 0-6.1-2.5-6.1-5.6 3.8 0 6.1 2 6.1 5.6Z"/><path d="M12 12.8c0-4 2-6.4 6.1-6.4 0 3.6-1.8 6.4-6.1 6.4Z"/><path d="M8 20h8"/>
+          </svg>
+        </span>
+        <span id="gardenBrandName">声音花园</span>
+      </div>
+      <nav class="view-switch" aria-label="页面切换">
+        <button id="gardenTab" class="view-tab is-active" type="button" aria-controls="gardenView" aria-current="page">花园</button>
+        <button id="dataTab" class="view-tab" type="button" aria-controls="dataView">声音解析</button>
+        <button id="galleryTab" class="view-tab" type="button" aria-controls="galleryView">花园展馆</button>
+        <button id="storyTab" class="view-tab" type="button" aria-controls="storyView">创作故事</button>
+        <button id="filmTab" class="view-tab" type="button" aria-controls="filmView">概念宣传片</button>
+      </nav>
+    </div>
+
+    <section id="gardenView" class="garden-view" aria-label="未来花园共创画布">
+      <div class="garden-canvas-wrap">
+        <svg id="gardenCanvas" class="garden-canvas" viewBox="0 0 1400 800" role="group" aria-label="声音花园">
+          <image id="gardenBackground" width="1400" height="800" preserveAspectRatio="xMidYMid slice" hidden/>
+          <defs>
+            <radialGradient id="gardenGlow"><stop stop-color="#fffef2" stop-opacity=".9"/><stop offset="1" stop-color="#d8fcff" stop-opacity="0"/></radialGradient>
+          </defs>
+          <defs><linearGradient id="gardenGroundContrast" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#091327" stop-opacity="0"/><stop offset="1" stop-color="#091327" stop-opacity=".50"/></linearGradient></defs>
+          <rect class="garden-ground-contrast" x="0" y="480" width="1400" height="320" fill="url(#gardenGroundContrast)" pointer-events="none"/>
+          <g id="gardenPlants"></g>
+          <g id="flowerFocus" aria-hidden="true" pointer-events="none"></g>
+        </svg>
+        <div class="flower-owner-card" id="flowerOwnerCard" role="region" aria-label="花朵声音回听" hidden><button id="flowerCardClose" class="flower-card-close" type="button" aria-label="关闭回听卡片">×</button><strong id="flowerOwnerName"></strong><small id="flowerOwnerTime"></small><button id="flowerReplayButton" type="button" aria-pressed="false">▶ 播放录音</button><small id="flowerReplayNote" role="status"></small></div>
+        <div class="bloom-focus-note" id="bloomFocusNote" role="status" hidden><span>花开了。点击回听。</span><button id="bloomFocusReset" type="button">看全景</button></div>
+        <div class="canvas-intro" id="canvasIntro" role="region" aria-label="声音花园开场">
+          <div class="intro-content">
+            <span class="canvas-kicker">声音花园</span>
+            <h1><span class="intro-title-line">五秒声音，</span><em class="intro-title-line">一朵花。</em></h1>
+            <div class="intro-actions"><button class="enter-button" id="enterGardenButton" type="button"><span>进入花园</span><span aria-hidden="true">↗</span></button><button class="entry-sound-toggle" id="entrySoundToggle" type="button" aria-pressed="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m11 4-6 5H2v6h3l6 5V4ZM15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/></svg><span>音效开启</span></button></div>
+          </div>
+          <span class="intro-ripple" aria-hidden="true"></span>
+          <div class="bloom-transition" aria-hidden="true">
+            <svg class="bloom-symbol" viewBox="0 0 220 220" focusable="false">
+              <defs><linearGradient id="bloomStroke" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4fffa"/><stop offset=".55" stop-color="#a8f7ee"/><stop offset="1" stop-color="#e8c6ff"/></linearGradient><mask id="bloomCenter" style="mask-type:luminance"><rect width="220" height="220" fill="white"/><polygon points="110,94 124,102 124,118 110,126 96,118 96,102" fill="black"/></mask></defs>
+              <g fill="none" stroke="url(#bloomStroke)" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" mask="url(#bloomCenter)">
+                <g transform="rotate(0 110 110)"><path class="bloom-segment" d="M105 37 C138 21 168 42 168 72 C168 91 157 102 138 112 L119 123 C108 129 96 122 91 112"/></g>
+                <g transform="rotate(60 110 110)"><path class="bloom-segment" d="M105 37 C138 21 168 42 168 72 C168 91 157 102 138 112 L119 123 C108 129 96 122 91 112"/></g>
+                <g transform="rotate(120 110 110)"><path class="bloom-segment" d="M105 37 C138 21 168 42 168 72 C168 91 157 102 138 112 L119 123 C108 129 96 122 91 112"/></g>
+                <g transform="rotate(180 110 110)"><path class="bloom-segment" d="M105 37 C138 21 168 42 168 72 C168 91 157 102 138 112 L119 123 C108 129 96 122 91 112"/></g>
+                <g transform="rotate(240 110 110)"><path class="bloom-segment" d="M105 37 C138 21 168 42 168 72 C168 91 157 102 138 112 L119 123 C108 129 96 122 91 112"/></g>
+                <g transform="rotate(300 110 110)"><path class="bloom-segment" d="M105 37 C138 21 168 42 168 72 C168 91 157 102 138 112 L119 123 C108 129 96 122 91 112"/></g>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="canvas-meta"><span id="gardenCount">0 朵</span></div>
+      </div>
+      <aside class="garden-sidebar" aria-label="花园操作">
+        <div class="sidebar-top"><h2>种一朵花。</h2><p>录下五秒。点一朵花，听它的声音。</p></div>
+        <div class="sidebar-record" id="sidebarRecord">
+          <div class="sidebar-orb" aria-hidden="true"><span id="sidebarLevel">0%</span></div>
+          <p class="sidebar-status" id="sidebarStatus" role="status">等待录音</p>
+          <div class="sidebar-progress" role="progressbar" aria-label="五秒录音进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="sidebarProgress"><span id="sidebarProgressFill"></span></div>
+          <p class="sidebar-detail" id="sidebarDetail"></p>
+          <p class="local-file-notice" id="localFileNotice" hidden>录音和保存，请从<strong>启动声音花园.bat</strong>进入。</p>
+          <button class="sidebar-button sidebar-primary" id="gardenRecordButton" type="button">开始录音</button>
+          <button class="sidebar-button sidebar-cancel" id="gardenCancelButton" type="button" hidden>取消录音</button>
+          <button class="sidebar-button scene-preview-button" id="scenePreviewButton" type="button" hidden>预览花色</button>
+        </div>
+        <div class="sidebar-bottom"><button class="sidebar-button garden-archive-button" id="archiveGardenButton" type="button" disabled><span aria-hidden="true" class="glass-mark">✦</span><span>保存画面</span><span aria-hidden="true">↗</span></button><button class="sidebar-button sidebar-reset" id="resetGardenButton" type="button">清空画布</button><span class="sidebar-local">清空画布会关闭麦克风。</span></div>
+      </aside>
+    </section>
+
+    <section id="dataView" class="data-view" aria-label="声音信号处理页面" hidden>
+
+    <header class="garden-hero">
+      <div class="hero-content">
+        <h1>声音解析</h1>
+        <div class="hero-rule" aria-hidden="true"><span>⌁</span></div>
+        <p class="intro">响度定大小。音高定花色。</p>
+      </div>
+    </header>
+
+
+    <div class="workspace-grid">
+    <section class="card recording-panel" aria-label="实时声音可视化">
+      <svg class="panel-garden-motif motif-voice" viewBox="0 0 180 250" fill="none" aria-hidden="true"><path d="M84 244C91 191 76 150 88 107M88 107c-23-12-36-33-24-54 17 7 27 22 24 54Zm0 33c19-26 37-29 53-17-11 22-28 26-53 17Z"/><path d="M88 104C67 83 62 59 85 44c17 12 22 30 3 60Zm0 0c11-31 28-46 49-38-1 25-18 38-49 38Z"/><circle cx="88" cy="104" r="7"/><path d="M88 104C104 73 102 53 85 39M88 104C47 94 34 69 49 49"/></svg>
+      <svg class="panel-garden-motif motif-voice-lower" viewBox="0 0 180 250" fill="none" aria-hidden="true"><path d="M62 248v-66l26-28v-53m-26 89-29-23v-42m55 33 37-25v-43"/><path d="M88 102c-35-10-40-35-22-53 21 11 26 29 22 53Zm0 0c5-34 25-49 46-39-2 24-18 37-46 39ZM33 125c-20-11-20-28-7-39 16 9 17 23 7 39Zm92-35c-9-26 1-44 20-47 9 19 3 35-20 47Z"/><circle cx="88" cy="102" r="8"/><circle cx="62" cy="190" r="4"/><circle cx="33" cy="125" r="4"/><circle cx="125" cy="90" r="4"/><path d="M21 218h41m0-28H18m70-55h65m-28-45h30"/></svg>
+      <div class="card-content">
+        <div class="panel-heading">
+          <h2>录音</h2>
+        </div>
+        <div class="status-row" id="statusRow" data-state="idle" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="statusText">准备录音</span>
+        </div>
+
+        <div class="visualizer">
+          <div class="sound-orb" id="soundOrb" style="--orb-scale: 1" data-active="false">
+            <span class="orb-ripple orb-ripple-one" aria-hidden="true"></span><span class="orb-ripple orb-ripple-two" aria-hidden="true"></span>
+            <div class="orb-inner">
+              <span class="orb-value" id="levelValue">0%</span>
+              <span class="orb-label" id="orbLabel">声音强弱</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="meter-heading">
+          <span>实时响度</span>
+          <span>小声 <span aria-hidden="true">·</span> 大声</span>
+        </div>
+        <div class="meter" id="levelMeter" role="progressbar" aria-label="实时声音强度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="meter-fill" id="levelFill"></div>
+        </div>
+
+        <div class="frequency-panel" aria-label="实时频率观察">
+          <div class="frequency-top">
+            <div>
+              <h2 class="frequency-title">基频估计</h2>
+            </div>
+            <div class="frequency-reading"><span id="frequencyValue">—</span><small>Hz</small></div>
+          </div>
+          <p class="frequency-note">70–1,200 Hz。无明确音高时显示「—」。</p>
+          <div class="band-list" aria-label="低中高频的相对活动">
+            <div class="band-row">
+              <span class="band-label">低频 80–300 Hz</span>
+              <div class="band-track" id="lowBand" role="progressbar" aria-label="低频相对活动" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="band-fill" id="lowBandFill"></div></div>
+            </div>
+            <div class="band-row">
+              <span class="band-label">中频 300–1,200 Hz</span>
+              <div class="band-track" id="midBand" role="progressbar" aria-label="中频相对活动" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="band-fill" id="midBandFill"></div></div>
+            </div>
+            <div class="band-row">
+              <span class="band-label">高频 1,200–4,000 Hz</span>
+              <div class="band-track" id="highBand" role="progressbar" aria-label="高频相对活动" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="band-fill" id="highBandFill"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <p class="message" id="message" aria-live="polite">首次录音需允许麦克风。</p>
+
+        <div class="capture-progress" role="progressbar" aria-label="五秒录音进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="captureProgress">
+          <div class="capture-progress-fill" id="captureProgressFill"></div>
+        </div>
+
+        <div class="actions">
+          <button class="button button-primary" id="startButton" type="button">录制 5 秒</button>
+          <button class="button button-secondary" id="stopButton" type="button" disabled>取消录音</button>
+        </div>
+
+        <p class="privacy-note">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3 5 6v5c0 4.6 2.8 8 7 10 4.2-2 7-5.4 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/>
+          </svg>
+          录音仅保存在本机
+        </p>
+      </div>
+    </section>
+
+    <aside class="card archive-panel" aria-label="声音变化记录">
+      <svg class="panel-garden-motif motif-archive" viewBox="0 0 180 250" fill="none" aria-hidden="true"><path d="M89 248c-3-48 8-93-1-139m1 52c-30-22-42-18-53-2 20 16 34 17 53 2Zm-1-34c22-31 42-31 55-14-16 19-34 22-55 14Z"/><path d="M88 108c-31-4-43-22-35-45 23 2 34 18 35 45Zm0 0c-1-31 12-49 36-50 7 24-6 40-36 50Z"/><circle cx="88" cy="108" r="8"/><path d="M88 108C69 65 76 42 94 29M88 108c28-35 42-61 29-84"/></svg>
+      <svg class="panel-garden-motif motif-archive-lower" viewBox="0 0 180 250" fill="none" aria-hidden="true"><path d="M91 248v-72l-31-31V98m31 82 33-32V87"/><path d="M60 99c-31-8-39-28-24-45 21 6 28 22 24 45Zm0 0c7-27 22-39 41-31-3 19-16 29-41 31Zm64-11c-17-23-11-42 6-50 15 17 13 33-6 50Zm0 0c17-18 34-19 47-4-11 15-27 16-47 4Z"/><circle cx="60" cy="99" r="7"/><circle cx="124" cy="88" r="7"/><circle cx="91" cy="180" r="4"/><path d="M17 210h74m0-30h70m-101-35H14m110 3h43"/></svg>
+      <div class="card-content">
+        <div class="history-heading">
+          <h2 class="history-title">录音档案</h2>
+        </div>
+
+        <div class="history-summary">
+          <span>已存档 <strong id="recordCount">0</strong> 段</span>
+          <span id="recordStatus">等待录制</span>
+        </div>
+
+        <div class="archive-list" id="archiveList" aria-label="五秒声音存档">
+          <p class="archive-empty">暂无录音</p>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-heading"><span>响度曲线</span><small>%</small></div>
+          <canvas class="history-chart" id="loudnessChart" aria-label="所选五秒录音的响度曲线">当前浏览器无法显示曲线。</canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-heading"><span>基频曲线</span><small>Hz</small></div>
+          <canvas class="history-chart" id="frequencyChart" aria-label="所选五秒录音的基频曲线">当前浏览器无法显示曲线。</canvas>
+        </div>
+
+        <div class="flower-mapping" aria-label="花朵参数预览">
+          <div class="flower-swatch" id="flowerSwatch" aria-hidden="true">
+            <img class="flower-preview-image" src="assets/bioglass-blossom.png" alt="">
+          </div>
+          <div>
+            <strong>花朵参数</strong>
+            <p id="flowerMapping">响度 → 大小 · 音高 → 花色</p>
+            <div class="mapping-colors" aria-label="三组花色"><span><i id="mainColorChip"></i>主色</span><span><i id="flowColorChip"></i>流光</span><span><i id="accentColorChip"></i>强调</span></div>
+          </div>
+        </div>
+
+        <label class="playback-label" for="recordingPlayer">回听录音</label>
+        <audio class="playback" id="recordingPlayer" controls preload="none" aria-label="回听录音"></audio>
+
+        <div class="history-actions">
+          <button class="button button-secondary" id="downloadArchiveButton" type="button" disabled>下载完整存档</button>
+          <button class="button button-secondary" id="importArchiveButton" type="button">导入完整存档</button>
+          <input id="importArchiveInput" type="file" accept=".json,application/json" hidden>
+          <button class="button button-secondary" id="downloadAudioButton" type="button" disabled>下载录音</button>
+          <button class="button button-secondary" id="downloadButton" type="button" disabled>导出 CSV</button>
+          <button class="button button-secondary" id="downloadChartButton" type="button" disabled>导出曲线</button>
+          <button class="button button-secondary" id="clearButton" type="button" disabled>删除录音</button>
+          <button class="button button-secondary" id="clearAllButton" type="button" disabled>删除全部录音</button>
+        </div>
+
+        <div class="records-heading"><span>采样数据</span><span>最新 15 条</span></div>
+        <div class="records-scroll">
+          <table class="records-table">
+            <thead><tr><th scope="col">序号</th><th scope="col">秒数</th><th scope="col">响度</th><th scope="col">频率</th></tr></thead>
+            <tbody id="recordsBody"><tr><td class="records-empty" colspan="4">暂无采样数据</td></tr></tbody>
+          </table>
+        </div>
+        <p class="history-note" id="storageNote">下载完整存档，备份录音和数据。</p>
+      </div>
+    </aside>
+    </div>
+
+    </section>
+
+    <section id="galleryView" class="gallery-view" aria-label="花园展馆" hidden>
+      <header class="gallery-header"><h1>花园展馆</h1></header>
+      <div class="gallery-heading"><span>已保存</span><span id="galleryCount">0 张</span></div>
+      <div class="gallery-grid" id="galleryGrid"><p class="gallery-empty">保存一张画面，在这里回看。</p></div>
+    </section>
+
+    <section id="filmView" class="concept-film" aria-labelledby="conceptFilmTitle" hidden>
+      <div class="concept-film-inner">
+        <p class="concept-film-eyebrow">声生未来 · 概念宣传片</p>
+        <h1 id="conceptFilmTitle">让每一种声音，<br><span>在未来相遇。</span></h1>
+        <p class="concept-film-intro">一段声音，一朵花，一座共同生长的未来花园。</p>
+        <div class="concept-film-screen">
+          <video id="conceptFilmPlayer" controls preload="metadata" playsinline poster="assets/concept-film-poster.jpg" aria-label="声生未来概念宣传片，40 秒">
+            <source src="声生未来_40秒宣传片.mp4" type="video/mp4">
+            您的浏览器无法播放视频。<a href="声生未来_40秒宣传片.mp4">下载宣传片</a>
+          </video>
+        </div>
+        <div class="concept-film-caption"><span>声生未来</span><span>概念宣传片 · 40 秒</span></div>
+      </div>
+    </section>
+
+    <section id="storyView" class="story-view" aria-labelledby="storyTitle" hidden>
+      <header class="story-hero">
+        <div class="story-hero-copy">
+          <p class="story-kicker">声生未来 <span class="story-coordinate">/ 2160</span></p>
+          <h1 id="storyTitle">一座与人<br><span>共同生长的校园。</span></h1>
+          <p>未来的校园，会怎样记住来过这里的人？<br>我们从一段声音开始。</p>
+          <div class="story-hero-actions">
+            <a class="story-link" href="#storyMotivation">走进故事 <span aria-hidden="true">↓</span></a>
+            <a class="story-link" href="#storyCampusFilm">观看概念短片 <span aria-hidden="true">↗</span></a>
+            <button class="story-link" id="openConceptFilm" type="button">观看概念宣传片 <span aria-hidden="true">↗</span></button>
+          </div>
+        </div>
+        <div class="story-hero-art">
+          <img src="声生未来_2160清华未来花园_二校门版.png" width="1753" height="897" alt="2160 年的二校门前，透明的数字花朵在夜色中发光" loading="lazy" decoding="async">
+        </div>
+      </header>
+
+      <div class="story-content">
+        <section class="story-chapter story-memory" id="storyMotivation" aria-labelledby="storyMotivationTitle" tabindex="-1">
+          <div class="story-chapter-copy">
+            <p class="story-kicker">从一朵花开始</p>
+            <h2 id="storyMotivationTitle">同一座门。<br>两代人的第一句话。</h2>
+            <p>一句招呼，一阵笑声，转眼就会散去。我们想让它在发生的地方长成一朵花，留给下一位走到这里的人。</p>
+          </div>
+          <div class="story-memory-card" id="storyMemory" data-memory="plant">
+            <div class="story-memory-orbit" aria-hidden="true"></div>
+            <div class="story-memory-place"><span class="story-coordinate">2160</span> · 二校门 · 未来设想</div>
+            <div class="story-choice" role="group" aria-label="切换故事片段">
+              <button type="button" data-memory="plant" aria-pressed="true">种下一句话</button>
+              <button type="button" data-memory="listen" aria-pressed="false">听见另一句话</button>
+            </div>
+            <div class="story-memory-quote" id="storyMemoryQuote" aria-live="polite">
+              <blockquote>“希望未来的我，依然对世界充满好奇。”</blockquote>
+              <p>一位新生走进二校门，把这句话种成了一朵花。</p>
+            </div>
+            <div class="story-memory-blooms" aria-hidden="true">
+              <img src="assets/bioglass-blossom.png" alt="" width="1254" height="1254" loading="lazy">
+              <img src="assets/bioglass-star.png" alt="" width="1254" height="1254" loading="lazy">
+            </div>
+          </div>
+        </section>
+
+        <section class="story-chapter" id="storyMapping" aria-labelledby="storyMappingTitle">
+          <div class="story-chapter-copy story-centered">
+            <p class="story-kicker">亲手试一试</p>
+            <h2 id="storyMappingTitle">声音，怎么开花？</h2>
+            <p>每朵花都是一次参与。试着改变响度和基频，看花怎样长大、换色。</p>
+          </div>
+          <div class="story-lab">
+            <div class="story-lab-inputs">
+              <div class="story-lab-caption"><h3>声音映射</h3><span>模拟信号</span></div>
+              <div class="story-wave" aria-hidden="true">
+                <svg viewBox="0 0 480 136" preserveAspectRatio="none">
+                  <path class="story-wave-grid" d="M0 34H480M0 68H480M0 102H480M120 0V136M240 0V136M360 0V136"/>
+                  <path id="storyWavePath" class="story-wave-line" d="M0 68H480"/>
+                </svg>
+                <span>0 ms</span><span>20 ms</span>
+              </div>
+              <div class="story-slider">
+                <label for="storyLoudness">相对响度</label><output id="storyLoudnessValue" for="storyLoudness" aria-live="off">58 / 100</output>
+                <input id="storyLoudness" type="range" min="8" max="100" value="58" aria-describedby="storyLoudnessHint">
+                <small id="storyLoudnessHint">响度越高，花开得越大。</small>
+              </div>
+              <div class="story-slider">
+                <label for="storyPitch">基频</label><output id="storyPitchValue" for="storyPitch" aria-live="off">259 Hz</output>
+                <input id="storyPitch" type="range" min="0" max="100" value="46" aria-describedby="storyPitchHint">
+                <small id="storyPitchHint">换一个音高，看花瓣换一种颜色。</small>
+              </div>
+            </div>
+            <div class="story-lab-bloom" id="storyLabBloom">
+              <div class="story-bloom-halo" aria-hidden="true"></div>
+              <div class="story-bloom-stage" aria-hidden="true">
+                <div class="story-bloom-ring"></div>
+                <img class="story-bloom-stem" src="assets/bioglass-stem.png" width="887" height="1774" alt="" loading="lazy" decoding="async">
+                <img id="storyBloomFlower" class="story-bloom-flower" src="assets/bioglass-blossom.png" width="1254" height="1254" alt="" loading="lazy" decoding="async">
+              </div>
+              <div class="story-lab-sites" role="group" aria-label="选择花色所用场景">
+                <button type="button" data-scene="old-gate" aria-pressed="true">二校门</button>
+                <button type="button" data-scene="west-gate" aria-pressed="false">西门</button>
+                <button type="button" data-scene="new-civil" aria-pressed="false">新土木馆</button>
+              </div>
+              <p class="story-lab-palette"><span id="storyPaletteName"></span><span aria-hidden="true" class="story-lab-swatch"></span></p>
+            </div>
+          </div>
+          <p class="story-lab-note">同一段声音，在不同地点也会开出不同的颜色。每个场景的配色都考虑了花与背景的对比。</p>
+        </section>
+
+        <section class="story-chapter story-knowledge" aria-labelledby="storyKnowledgeTitle">
+          <div class="story-chapter-copy">
+            <p class="story-kicker">作品背后</p>
+            <h2 id="storyKnowledgeTitle">从声波到花瓣。</h2>
+            <p>用电子信息的方法拆解声音，再用设计把它变成看得见的东西。</p>
+          </div>
+          <div class="story-detail-list">
+            <details>
+              <summary><span>信号分析<small>从录音读出响度和基频</small></span></summary>
+              <p>浏览器接收麦克风采样，用均方根（RMS）衡量每小段声音的强弱，用 YIN 算法寻找波形的重复周期、估算基频。越规律的振动，越容易估出可靠的音高。</p>
+            </details>
+            <details>
+              <summary><span>视觉映射<small>把声音的差异留在花里</small></span></summary>
+              <p>有效片段的平均响度控制花的大小。基频的分位数与中位数对应场景配色里的主色、流光与点缀色。按时间分段的强弱和音高起伏，还会改变花瓣细纹的粗细、亮度和走向。</p>
+            </details>
+            <details>
+              <summary><span>实体交互<small>从手边的按钮，走进屏幕里的校园</small></span></summary>
+              <p>展台设计用 ESP32 读取按键，由电脑上的本地服务把选址或播种命令交给网页。录音由电脑麦克风采集，实体花灯单独供电，提供单色光。</p>
+            </details>
+          </div>
+        </section>
+
+        <section class="story-chapter story-campus" aria-labelledby="storyCampusTitle">
+          <div class="story-chapter-copy">
+            <h2 id="storyCampusTitle">当整座校园回应声音。</h2>
+            <p>想象 2160 年的水木清华。人声唤醒水面，风和雨加入其中。每一次回应，都让这座共同的花园多长一点。</p>
+          </div>
+          <figure class="story-film" id="storyCampusFilm" tabindex="-1">
+            <div class="story-film-screen">
+              <canvas id="storyCampusCanvas" width="1280" height="600" aria-hidden="true"></canvas>
+              <span class="story-film-location">水木清华 <span class="story-coordinate">/ 2160</span></span>
+              <span class="story-film-concept">未来设想</span>
+              <p class="story-film-title" id="storyCampusFrame" aria-hidden="true">从湖面，到整座花园。</p>
+            </div>
+            <figcaption class="story-film-caption">
+              <div class="story-film-progress" aria-hidden="true"><span></span><span></span><span></span></div>
+              <p>人声唤醒湖面，风雨化作光纹，光沿两岸蔓延，点亮校园花园。</p>
+              <button class="story-film-control" id="storyCampusPlayback" type="button" hidden>暂停动画</button>
+            </figcaption>
+          </figure>
+        </section>
+      </div>
+
+      <section class="story-finale" aria-labelledby="storyFinaleTitle">
+        <p class="story-kicker">从清华出发</p>
+        <h2 id="storyFinaleTitle">让每一种声音，<br>在未来相遇。</h2>
+        <p>当花园可以彼此连接，远方的人能一起种花，后来的人也能听见前人愿意留下的声音。我们想探索一种由每一代人共同创造的公共空间。</p>
+
+        <div class="story-route" id="storyRoute" data-route="time">
+          <div class="story-route-top">
+            <span>声音种子的旅程 · 未来设想</span>
+            <div class="story-choice" role="group" aria-label="选择声音种子的旅程">
+              <button type="button" data-route="time" aria-pressed="true">越过时间</button>
+              <button type="button" data-route="space" aria-pressed="false">抵达远方</button>
+            </div>
+          </div>
+          <div class="story-route-field">
+            <svg viewBox="0 0 600 190" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <path id="storyTimePath" d="M0 135C204 135 385 40 600 40" pathLength="1"/>
+                <path id="storySpacePath" d="M0 135Q302 -68 600 101" pathLength="1"/>
+              </defs>
+              <g class="story-route-time"><use href="#storyTimePath"/><use class="story-route-trace" href="#storyTimePath"/></g>
+              <g class="story-route-space"><use href="#storySpacePath"/><use class="story-route-trace" href="#storySpacePath"/></g>
+            </svg>
+            <div class="story-route-node story-route-origin"><strong id="storyRouteOrigin">清华 · 二校门</strong><span id="storyRouteOriginNote">多年以前</span></div>
+            <div class="story-route-node story-route-destination"><strong id="storyRouteDestination">清华 · 二校门</strong><span id="storyRouteDestinationNote" class="story-coordinate">2160 年</span></div>
+          </div>
+          <div class="story-route-actions">
+            <p id="storyRouteCaption" aria-live="polite">同一座门，等到下一代人来听。</p>
+            <button class="story-link" id="storySendSeed" type="button">送出声音种子 <span aria-hidden="true">↗</span></button>
+          </div>
+        </div>
+        <p class="story-finale-note">今天的声音花园已经可以在这台设备上接力种花。故事里的跨时空旅程，是我们想从这里走向的未来。</p>
+        <button class="story-link" id="storyReturnButton" type="button">回到花园 <span aria-hidden="true">↗</span></button>
+      </section>
+    </section>
+  </main>
+
+  <div class="creator-entry" id="creatorEntry" role="dialog" aria-modal="true" aria-labelledby="creatorEntryTitle" hidden>
+    <form class="creator-entry-card" id="creatorEntryForm">
+      <h2 id="creatorEntryTitle">选一朵花。</h2>
+      <fieldset class="flower-form-fieldset"><legend>花型</legend><div class="flower-form-grid">
+        <label class="flower-form-option"><input type="radio" name="flowerForm" value="rosette"><span class="flower-form-card-body"><img src="assets/bioglass-blossom.png" alt=""><strong>簇瓣</strong></span></label>
+        <label class="flower-form-option"><input type="radio" name="flowerForm" value="star"><span class="flower-form-card-body"><img src="assets/bioglass-star.png" alt=""><strong>星芒</strong></span></label>
+        <label class="flower-form-option"><input type="radio" name="flowerForm" value="cup"><span class="flower-form-card-body"><img src="assets/bioglass-cup.png" alt=""><strong>晶杯</strong></span></label>
+        <label class="flower-form-option"><input type="radio" name="flowerForm" value="bells"><span class="flower-form-card-body"><img src="assets/bioglass-bells.png" alt=""><strong>风铃</strong></span></label>
+      </div></fieldset>
+      <label for="creatorNameInput">你的名字</label>
+      <input id="creatorNameInput" type="text" maxlength="40" placeholder="姓名或昵称" autocomplete="name">
+      <span class="creator-entry-error" id="creatorEntryError" role="alert" hidden></span>
+      <div class="creator-entry-actions"><button class="creator-entry-back" id="creatorEntryCancel" type="button">返回</button><button class="creator-entry-start" type="submit">开始录音 <span aria-hidden="true">↗</span></button></div>
+    </form>
+  </div>
+
+  <div class="gallery-name-overlay" id="galleryNameOverlay" role="dialog" aria-modal="true" aria-labelledby="galleryNameTitle" hidden>
+    <form class="gallery-name-card" id="galleryNameForm"><h2 id="galleryNameTitle">保存画面</h2><label for="galleryNameInput">花园名称</label><input id="galleryNameInput" type="text" maxlength="60" placeholder="给这张画面起个名字" required><span id="galleryNameError" role="alert" hidden></span><div class="gallery-name-actions"><button id="galleryNameCancel" type="button">取消</button><button id="galleryNameSubmit" type="submit">保存到展馆</button></div></form>
+  </div>
+
+  <div class="gallery-detail-overlay" id="galleryDetailOverlay" role="dialog" aria-modal="true" aria-labelledby="galleryDetailTitle" hidden>
+    <article class="gallery-detail-card"><div class="gallery-detail-head"><div><h2 id="galleryDetailTitle"></h2><p id="galleryDetailMeta"></p></div><button id="galleryDetailClose" type="button" aria-label="关闭全景">×</button></div><img id="galleryDetailImage" alt="保存的花园全景"><div class="gallery-detail-foot"><div id="galleryCreatorSection"><h3>创作者</h3><ol id="galleryCreators"></ol></div><button id="downloadGardenImage" type="button">下载图片</button></div></article>
+  </div>
+
+  <audio id="gardenEntryAudio" src="assets/audio/garden-entry-v1.wav" preload="auto" hidden></audio>
+  <audio id="flowerAudio" preload="none" hidden></audio>
+  <script src="声音花园_入场音效.js?v=map-entry-1"></script>
+  <script src="声音花园_校园地点.js?v=map-entry-1"></script>
+  <script src="声音花园_场景.js?v=map-entry-1"></script>
+  <script src="声音花园_地点上下文.js?v=map-entry-1"></script>
+  <script src="声音花园_花型.js"></script>
+  <script src="声音花园_声纹纹理.js?v=map-entry-1"></script>
+  <script src="声音花园_植物渲染.js?v=map-entry-1"></script>
+  <script src="声音花园_录音分析.js?v=map-entry-1"></script>
+  <script src="声音花园_花朵回听.js?v=map-entry-1"></script>
+  <script src="声音花园_共创画布.js?v=wind-1"></script>
+  <script src="声音花园_创作故事.js?v=screening-2"></script>
+  <script src="声音花园_未来演示.js?v=screening-1"></script>
+  <script src="声音花园_历史展馆.js?v=depth-1"></script>
+  <script src="声音花园_实体按钮.js"></script>
+  <script type="module" src="声音花园_立体画面.js?v=wind-1"></script>
+</body>
+</html>

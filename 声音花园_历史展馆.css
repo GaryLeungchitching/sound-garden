@@ -1,0 +1,80 @@
+.gallery-view[hidden], .gallery-name-overlay[hidden], .gallery-detail-overlay[hidden] { display: none !important; }
+
+/* 声音解析页的花园线稿与持续水波。 */
+.data-view .card { isolation: isolate; }
+.data-view .recording-panel::after,.data-view .archive-panel::after { display: block; top: 0; bottom: auto; width: 24px; height: 100%; border-radius: 0; background: repeating-linear-gradient(to bottom,transparent 0 23px,rgba(54,185,192,.4) 23px 24px,transparent 24px 48px),linear-gradient(to right,rgba(56,186,190,.28),transparent); opacity: .52; pointer-events: none; }
+.data-view .recording-panel::after { left: 0; right: auto; }
+.data-view .archive-panel::after { left: auto; right: 0; transform: scaleX(-1); }
+.panel-garden-motif { position: absolute; z-index: 0; width: 174px; height: 242px; stroke: rgba(21,145,154,.38); stroke-width: 2.1; filter: drop-shadow(0 0 11px rgba(50,224,214,.22)); pointer-events: none; }
+.panel-garden-motif circle { fill: rgba(103,222,211,.34); stroke: rgba(30,142,154,.48); animation: garden-node-pulse 4.8s ease-in-out infinite alternate; }
+.motif-voice { right: -27px; top: 105px; transform: rotate(-13deg); }
+.motif-voice-lower { left: -53px; bottom: 85px; transform: rotate(-9deg); }
+.motif-archive { left: -43px; top: 80px; transform: rotate(12deg); }
+.motif-archive-lower { right: -48px; bottom: 70px; transform: rotate(10deg); }
+@keyframes garden-node-pulse { from { opacity: .45; } to { opacity: 1; } }
+@media (prefers-reduced-motion:reduce) { .panel-garden-motif circle { animation: none; } }
+.sound-orb { isolation: isolate; }
+.orb-ripple { position: absolute; z-index: -1; inset: -15px; border: 1px solid rgba(66,211,207,.72); border-radius: 50%; box-shadow: 0 0 17px rgba(44,207,204,.22); animation: orb-water-ripple 3.1s ease-out infinite; pointer-events: none; }
+.orb-ripple-two { animation-delay: -1.55s; }
+@keyframes orb-water-ripple { 0% { opacity: .72; transform: scale(.78); } 72% { opacity: .3; } 100% { opacity: 0; transform: scale(1.43); } }
+
+/* 保存画面的玻璃按钮。 */
+.garden-archive-button { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; margin-top: 18px; overflow: hidden; border: 1px solid rgba(203,243,244,.62); border-radius: 15px; background: linear-gradient(132deg,rgba(244,255,255,.28),rgba(118,210,222,.11) 46%,rgba(245,222,255,.22)); box-shadow: inset 0 1px 0 rgba(255,255,255,.62),inset 0 -1px 0 rgba(68,161,179,.2),0 9px 24px rgba(3,34,47,.2); color: #f6fffc; backdrop-filter: blur(16px) saturate(1.5); -webkit-backdrop-filter: blur(16px) saturate(1.5); transition: transform .22s,box-shadow .22s,background .22s; }
+.garden-archive-button::before { position: absolute; inset: -30% auto auto -15%; width: 58%; height: 130%; border-radius: 50%; background: radial-gradient(circle,rgba(255,255,255,.3),transparent 72%); content: ""; pointer-events: none; }
+.garden-archive-button:not(:disabled):hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.76),0 13px 30px rgba(3,34,47,.28),0 0 20px rgba(115,238,231,.2); }
+.garden-archive-button:disabled { border-color: rgba(214,224,231,.28); background: linear-gradient(130deg,rgba(221,230,235,.12),rgba(127,151,161,.07)); box-shadow: inset 0 1px 0 rgba(255,255,255,.17); color: rgba(229,239,241,.54); opacity: .62; cursor: not-allowed; }
+.glass-mark { font-size: 20px; font-weight: 300; }
+.sidebar-reset { margin-top: 12px; }
+
+/* 花园展馆。 */
+.gallery-view { min-height: calc(100vh - clamp(64px,7vh,78px)); padding: clamp(24px,4vw,58px) clamp(20px,5vw,84px) 80px; background: radial-gradient(ellipse at 12% 0%,rgba(40,153,164,.3),transparent 38%),linear-gradient(150deg,#082b40,#0b4150 50%,#092d3f); color: #edfffb; }
+.gallery-header { max-width: 1050px; margin: 0 auto 42px; text-align: left; }
+.gallery-kicker { color: #7be5dd; font-size: 11px; font-weight: 700; letter-spacing: .23em; }
+.gallery-header h1 { margin: 15px 0 10px; color: #f2fffb; font-size: clamp(34px,5vw,64px); font-weight: 700; line-height: 1.12; letter-spacing: -.035em; }
+.gallery-header p { max-width: 650px; margin: 0; color: #b9dbdb; font-size: 15px; line-height: 1.9; }
+.gallery-header .gallery-file-note { max-width: 760px; margin-top: 18px; padding: 10px 14px; border: 1px solid rgba(242,204,152,.5); border-radius: 9px; background: rgba(255,218,159,.1); color: #ffdfb2; font-size: 13px; }
+.gallery-heading { display: flex; justify-content: space-between; max-width: 1050px; margin: 0 auto 17px; padding-bottom: 13px; border-bottom: 1px solid rgba(164,234,228,.3); color: #d4f8f2; font-size: 13px; letter-spacing: .06em; }
+.gallery-heading span:last-child { color: #8be3dc; }
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(275px,1fr)); gap: 22px; max-width: 1050px; margin: 0 auto; }
+.gallery-empty { grid-column: 1/-1; min-height: 280px; display: grid; place-items: center; margin: 0; border: 1px dashed rgba(169,232,228,.36); border-radius: 20px; background: rgba(228,255,252,.045); color: #b7d9d9; text-align: center; line-height: 1.8; }
+.gallery-item { display: block; overflow: hidden; padding: 0; border: 1px solid rgba(179,238,231,.35); border-radius: 18px; background: rgba(225,255,251,.08); box-shadow: 0 15px 30px rgba(2,23,34,.24); color: #effffa; text-align: left; cursor: pointer; transition: transform .2s,border-color .2s,box-shadow .2s; }
+.gallery-item:hover { transform: translateY(-4px); border-color: rgba(164,250,236,.75); box-shadow: 0 20px 36px rgba(2,23,34,.32); }
+.gallery-item:focus-visible { outline: 2px solid #9dfff0; outline-offset: 4px; }
+.gallery-item img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+.gallery-item-body { display: block; padding: 17px 19px 19px; }
+.gallery-item strong { display: block; margin-bottom: 7px; font-size: 19px; font-weight: 600; }
+.gallery-item small { color: #aad6d6; font-size: 12px; }
+
+/* 命名及全景弹窗。 */
+.gallery-name-overlay,.gallery-detail-overlay { position: fixed; inset: 0; z-index: 110; display: grid; place-items: center; padding: 20px; background: rgba(2,20,34,.78); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.gallery-name-card { width: min(100%,530px); padding: clamp(28px,4vw,47px); border: 1px solid rgba(172,244,235,.52); border-radius: 22px; background: linear-gradient(145deg,#0e5265,#0a344d); box-shadow: 0 30px 80px rgba(0,10,25,.5); color: #f4fffa; }
+.gallery-name-card h2 { margin: 16px 0 10px; font-size: clamp(32px,4vw,47px); font-weight: 680; letter-spacing: -.035em; }
+.gallery-name-card p { margin: 0 0 27px; color: #c3e2e2; font-size: 14px; line-height: 1.8; }
+.gallery-name-card label { display: block; margin-bottom: 9px; font-size: 13px; font-weight: 650; }
+.gallery-name-card input { width: 100%; min-height: 52px; padding: 11px 15px; border: 1px solid rgba(174,239,233,.62); border-radius: 11px; background: rgba(234,255,251,.1); color: #fff; font: inherit; font-size: 17px; outline: none; }
+.gallery-name-card input::placeholder { color: #a8cbd0; }
+.gallery-name-card input:focus { border-color: #a6fff0; box-shadow: 0 0 0 3px rgba(122,236,225,.18); }
+#galleryNameError { display: block; min-height: 18px; margin-top: 8px; color: #ffd3d6; font-size: 12px; }
+#galleryNameError[hidden] { display: none; }
+.gallery-name-actions { display: flex; gap: 12px; margin-top: 24px; }
+.gallery-name-actions button { flex: 1; min-height: 46px; border: 1px solid rgba(180,239,231,.55); border-radius: 10px; background: transparent; color: #edfffc; font: inherit; font-size: 14px; cursor: pointer; }
+.gallery-name-actions button:last-child { border: 0; background: linear-gradient(110deg,#68e5d9,#a0c8fa); color: #0b4352; font-weight: 700; }
+.gallery-name-actions button:disabled { opacity: .55; cursor: wait; }
+.gallery-detail-overlay { overflow-y: auto; align-items: start; }
+.gallery-detail-card { width: min(100%,1350px); margin: auto; overflow: hidden; border: 1px solid rgba(180,245,236,.48); border-radius: 20px; background: #0a3446; box-shadow: 0 30px 90px rgba(0,9,22,.58); color: #effffa; }
+.gallery-detail-head { display: flex; justify-content: space-between; align-items: start; gap: 16px; padding: 21px clamp(20px,3vw,34px); }
+.gallery-detail-head h2 { margin: 7px 0 4px; font-size: clamp(23px,3vw,35px); font-weight: 560; }
+.gallery-detail-head p { margin: 0; color: #a9d4d4; font-size: 12px; }
+#galleryDetailClose { width: 37px; height: 37px; border: 1px solid rgba(170,234,228,.4); border-radius: 50%; background: rgba(235,255,251,.1); color: #fff; font-size: 26px; cursor: pointer; }
+#galleryDetailImage { display: block; width: 100%; max-height: min(60vh,700px); object-fit: contain; background: #08283a; }
+.gallery-detail-foot { display: flex; justify-content: space-between; align-items: start; gap: 22px; padding: 23px clamp(20px,3vw,34px) 29px; }
+.gallery-detail-foot h3 { margin: 0 0 12px; color: #c3f3ea; font-size: 14px; font-weight: 650; }
+#galleryCreators { display: grid; grid-template-columns: repeat(6,minmax(105px,1fr)); gap: 8px 19px; margin: 0; padding-left: 22px; color: #e8f8f5; font-size: 13px; line-height: 1.5; }
+#galleryCreators li { padding-left: 3px; }
+#downloadGardenImage { flex: 0 0 auto; min-height: 45px; padding: 0 23px; border: 1px solid rgba(217,255,250,.7); border-radius: 11px; background: linear-gradient(115deg,rgba(106,223,211,.9),rgba(146,190,235,.9)); color: #0a3747; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+#downloadGardenImage:hover { filter: brightness(1.08); }
+.gallery-name-actions button:focus-visible,#galleryDetailClose:focus-visible,#downloadGardenImage:focus-visible { outline: 2px solid #a7fff1; outline-offset: 3px; }
+
+@media (max-width:900px) { #galleryCreators { grid-template-columns: repeat(3,minmax(105px,1fr)); } }
+@media (max-width:650px) { .gallery-view { padding: 27px 17px 55px; }.gallery-header { margin-bottom: 29px; }.gallery-detail-foot { flex-direction: column; }.gallery-name-actions { flex-direction: column; }.garden-archive-button { margin-top: 4px; }.sidebar-reset { margin-top: 9px; } #galleryCreators { grid-template-columns: repeat(2,minmax(100px,1fr)); } }
+@media (prefers-reduced-motion:reduce) { .orb-ripple { animation-duration: .01ms !important; } }

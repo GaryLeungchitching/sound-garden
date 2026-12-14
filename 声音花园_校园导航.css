@@ -1,0 +1,15 @@
+.brand .campus-home { display: flex; align-items: center; gap: 7px; margin-right: 12px; padding: 8px 16px 8px 0; border-right: 1px solid #bce6e54a; color: #e0f6f1; font-size: 13px; font-weight: 400; letter-spacing: .03em; text-decoration: none; }
+.brand .campus-home:hover { color: #e7cfef; }
+.brand .campus-home:focus-visible { outline: 2px solid #e2c6ff; outline-offset: 3px; }
+@media (max-width: 850px) {
+  .brand .campus-home { margin-right: 4px; padding-right: 10px; }
+  .brand .brand-mark { display: none; }
+  #gardenBrandName { font-size: 14px; letter-spacing: .02em; }
+}
+@media (max-width: 600px) {
+  .topline { flex-wrap: wrap; height: auto; max-height: none; min-height: 96px; padding-top: 10px; padding-bottom: 6px; gap: 5px; }
+  .topline .brand { flex: 0 0 100%; justify-content: space-between; }
+  .brand .campus-home { border: 0; padding: 4px 0; }
+  .topline .view-switch { width: 100%; justify-content: flex-end; }
+  .view-switch .view-tab { min-height: 32px; }
+}

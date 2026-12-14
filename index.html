@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#071321">
+  <meta name="description" content="在清华大学校园地图上选择二校门、西门或新土木馆，用五秒声音种下一朵花。">
+  <title>声音花园 · 清华校园</title>
+  <link rel="icon" href="assets/sound-garden-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="声音花园_排版.css?v=story-2026">
+  <link rel="stylesheet" href="声音花园_校园地图.css?v=map-entry-1">
+  <link rel="stylesheet" href="声音花园_科技地图.css?v=map-entry-1">
+  <script src="声音花园_校园地点.js?v=map-entry-1" defer></script>
+  <script src="声音花园_校园地图.js?v=map-entry-1" defer></script>
+</head>
+<body>
+  <svg class="symbol-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="icon-flower" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M16 16C6 15 6 3 12 4c4 0 4 6 4 12Zm0 0C17 6 29 6 28 12c0 4-6 4-12 4Zm0 0c10 1 10 13 4 12-4 0-4-6-4-12Zm0 0C15 26 3 26 4 20c0-4 6-4 12-4Z"/><circle cx="16" cy="16" r="2.4"/></g></symbol>
+      <symbol id="icon-old-gate" viewBox="0 0 100 68"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 58h86M13 58V29h20V13h34v16h20v29M10 29h26M64 29h26M30 13h40M30 18h40M17 58V42c0-8 12-8 12 0v16M40 58V36c0-13 20-13 20 0v22M71 58V42c0-8 12-8 12 0v16M13 25h20M67 25h20M34 58V18M66 58V18"/><path d="M43 21h14" stroke-width="2.7"/></g></symbol>
+      <symbol id="icon-west-gate" viewBox="0 0 100 68"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 58h86M12 58V24h10v34M78 58V24h10v34M29 58V17h10v41M61 58V17h10v41M25 17h50M27 12h46M39 21h22M22 31h7M71 31h7M22 42h7M71 42h7M39 48h22M39 54h22M14 20h6M80 20h6"/><path d="M45 26h10" stroke-width="2.7"/></g></symbol>
+      <symbol id="icon-civil" viewBox="0 0 100 68"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 58h86M17 58V17h55v41M13 17h63M72 29h13v29M24 23h40M24 32h40M24 41h40M24 50h40M32 23v27M44 23v27M56 23v27M40 58V47h13v11M77 36h4M77 43h4M77 50h4"/></g></symbol>
+      <symbol id="icon-map" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4-6 3v14l6-3 6 3 6-3V4l-6 3-6-3ZM9 4v14M15 7v14"/></g></symbol>
+    </defs>
+  </svg>
+
+  <header class="site-header">
+    <a class="site-brand" href="index.html" aria-label="声音花园校园首页">
+      <svg width="36" height="36" aria-hidden="true"><use href="#icon-flower"/></svg>
+      <span>声音花园</span>
+    </a>
+    
+    <button class="about-map" id="openMapInfo" type="button"><svg width="19" height="19" aria-hidden="true"><use href="#icon-map"/></svg><span>关于地图</span></button>
+  </header>
+
+  <main class="campus-layout">
+    <section class="explore-panel" aria-labelledby="pageTitle">
+      <div class="panel-intro">
+        <p class="eyebrow">清华园 · 2160</p>
+        <h1 id="pageTitle">五秒声音，<br><span class="title-accent">一朵花。</span></h1>
+        <p class="page-intro">在清华，种下你的声音。</p>
+      </div>
+      <div class="location-heading"><h2>选择地点</h2></div>
+      <nav class="location-list" aria-label="选择声音花园地点">
+        <a class="location-card" data-location="old-gate" href="声音花园_音量条原型.html?location=old-gate#enter">
+          <img class="location-sketch location-thumbnail" src="assets/campus/old-gate-digital.png" alt="" loading="lazy">
+          <span class="location-copy"><strong>二校门</strong></span>
+          <span class="card-action">进入花园</span>
+        </a>
+        <a class="location-card" data-location="west-gate" href="声音花园_音量条原型.html?location=west-gate#enter">
+          <img class="location-sketch location-thumbnail" src="assets/campus/west-gate-digital.png" alt="" loading="lazy">
+          <span class="location-copy"><strong>西门</strong></span>
+          <span class="card-action">进入花园</span>
+        </a>
+        <a class="location-card" data-location="new-civil" href="声音花园_音量条原型.html?location=new-civil#enter">
+          <img class="location-sketch location-thumbnail" src="assets/campus/new-civil-digital.png" alt="" loading="lazy">
+          <span class="location-copy"><strong>新土木馆</strong></span>
+          <span class="card-action">进入花园</span>
+        </a>
+      </nav>
+    </section>
+
+    <section class="map-panel" aria-label="清华大学交互校园地图">
+      <div class="map-surface" id="mapSurface">
+        <svg id="campusMap" class="campus-map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1200" role="img" aria-labelledby="mapTitle mapDescription">
+          <title id="mapTitle">清华大学校园地图，北向上</title>
+          <desc id="mapDescription">西门在校园西侧，二校门在西门东偏北的清华路沿线，新土木馆在二校门东北侧。请使用地图上的地点链接或左侧地点列表进入声音花园。</desc>
+          <image href="assets/tsinghua-campus-map.svg?v=map-entry-1" width="1440" height="1200"/>
+          <g id="campusNetwork" class="campus-network" aria-hidden="true"></g>
+        </svg>
+        <div class="map-marker-layer" id="mapMarkers" aria-label="地图上的可选地点"></div>
+        <div class="map-heading"><p>清华大学</p></div>
+        <div class="compass" aria-label="北向上"><span>N</span><svg viewBox="0 0 24 35" aria-hidden="true"><path d="M12 2 21 30 12 24 3 30Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M12 2v22l-9 6Z" fill="currentColor"/></svg></div>
+        <div class="map-controls" role="group" aria-label="地图视图控制">
+          <button id="zoomIn" type="button" aria-label="放大地图" title="放大地图">+</button>
+          <button id="zoomOut" type="button" aria-label="缩小地图" title="缩小地图">−</button>
+          <span></span>
+          <button id="resetMap" class="reset-map" type="button" aria-label="显示完整校园地图" title="显示完整校园地图"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4M9 12h6m-3-3v6"/></svg></button>
+        </div>
+        <div class="map-footer"><div class="map-scale"><span id="scaleDistance">200 米</span><i id="scaleBar"></i></div><span class="map-hint">拖动浏览 · 滚轮缩放</span></div>
+      </div>
+      <div class="map-caption"><span><i class="legend-flower" aria-hidden="true"></i>花园入口</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></div>
+    </section>
+  </main>
+
+
+  <dialog id="mapInfo" class="map-info" aria-labelledby="mapInfoTitle">
+    <div class="map-info-head"><h2 id="mapInfoTitle">关于这张地图</h2><button id="closeMapInfo" type="button" aria-label="关闭地图说明">×</button></div>
+    <p>真实的清华校园地图。想象中的 2160 年。</p>
+    <p>录音与全景保存在此浏览器。</p>
+    <p><a href="声音花园_音量条原型.html#enter">查看旧版花园存档</a></p>
+    <h3>地图来源</h3>
+    <ul>
+      <li><a href="https://www.tsinghua.edu.cn/zjqh/xyfg/xydt.htm" target="_blank" rel="noopener noreferrer">清华大学 · 校园地图</a></li>
+      <li><a href="https://www.openstreetmap.org/relation/7469216" target="_blank" rel="noopener noreferrer">OpenStreetMap · 清华大学校园数据</a></li>
+      <li><a href="https://www.openstreetmap.org/node/941370305" target="_blank" rel="noopener noreferrer">二校门的位置</a> · <a href="https://www.openstreetmap.org/node/380418396" target="_blank" rel="noopener noreferrer">西门的位置</a> · <a href="https://www.openstreetmap.org/way/1178099039" target="_blank" rel="noopener noreferrer">新土木馆的位置</a></li>
+    </ul>
+    <p class="map-license">底图数据 © OpenStreetMap contributors，依据 <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">ODbL</a> 使用。地图经视觉简化，用于作品体验与地点选择。</p>
+  </dialog>
+  <noscript><p class="noscript-note">请启用 JavaScript 进入花园。</p></noscript>
+  <script src="声音花园_实体按钮.js"></script>
+</body>
+</html>

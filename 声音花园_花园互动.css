@@ -1,0 +1,60 @@
+/* 两个听觉入口保持并排，避开花朵及底部的计数。 */
+.canvas-intro:not(.is-leaving) .enter-button:disabled {opacity:.6;cursor:progress;}
+.garden-sound-tools {
+  position:absolute; top:clamp(8px,2vw,18px); right:clamp(8px,2vw,20px); z-index:2;
+  display:flex; align-items:center; gap:8px;
+}
+.garden-view:not(.is-entered) .garden-sound-tools, .garden-sound-tools [hidden] {display:none;}
+.garden-sound-tools .garden-music {position:static;}
+.garden-sound-tools .concert-control {
+  color:#f7faff; background:linear-gradient(110deg,#102b40ed,#242a4ae8);
+  border-color:#bee7ff8a; box-shadow:inset 0 1px #daffff20,0 4px 20px #09153440;
+}
+.concert-control svg {color:#9ffdf3;}
+.concert-control:disabled {opacity:.68;cursor:default;}
+.concert-control:hover:enabled {border-color:#93ffea;}
+.concert-control[aria-pressed=true] {background:#affaee;color:#10253c;}
+.concert-control[aria-pressed=true] svg {color:inherit;}
+.concert-caption {
+  position:absolute;z-index:2;top:18px;left:50%;transform:translateX(-50%);
+  text-align:center;color:white;font-size:13px;letter-spacing:.1em;pointer-events:none;
+  padding:7px 16px;border-radius:20px;background:#081930de;border:1px solid #abefef5e;white-space:nowrap;
+}
+.flower-owner-card {
+  --voice-tint:#7bf4f6;
+  width:min(286px,calc(100% - 16px));max-width:none;max-height:calc(100% - 16px);
+  overflow:auto;padding:16px 18px;color:#f1fcff;
+  border:1px solid color-mix(in srgb,var(--voice-tint) 56%,#eaffff40);
+  background:linear-gradient(125deg,color-mix(in srgb,var(--voice-tint) 10%,#0c1c30),#091a2afa 65%);
+  box-shadow:inset 0 1px #f6faff20,0 12px 35px #0008175c;
+}
+.flower-owner-card [hidden],.flower-owner-card #flowerReplayButton[hidden] {display:none;}
+.voice-code,.voice-origin,.voice-stats {display:flex;align-items:center;justify-content:space-between;gap:5px;font-variant-numeric:tabular-nums;}
+.voice-code {justify-content:flex-start;text-transform:uppercase;color:#d3edf2;font-size:11px;letter-spacing:.14em;}
+.voice-code::before {content:"";height:7px;width:7px;border-radius:50%;background:var(--voice-tint);box-shadow:0 0 10px var(--voice-tint);}
+.voice-code b {color:var(--voice-tint);letter-spacing:.09em;font-family:Consolas,monospace;font-size:13px;margin-left:4px;}
+.flower-owner-card strong {margin:8px 0 4px;font-size:20px;line-height:1.25;}
+.voice-origin,.voice-origin span,.voice-stats span {color:#c4dce7;font-size:11px;}
+.voice-wave {display:block;width:100%;height:42px;margin:10px 0 6px;color:var(--voice-tint);}
+.voice-stats span {color:#d6f5f6;}
+.flower-owner-card #flowerReplayButton {margin:13px 0 0;background:#d2f7f5;border:0;color:#122639;min-height:34px;}
+.flower-owner-card #flowerReplayButton:hover {background:#f2fffc;}
+.flower-owner-card #flowerReplayNote {margin-top:6px;text-align:center;line-height:1.4;}
+#gardenConcertLight {mix-blend-mode:screen;}
+@media(max-width:980px) {
+  .bloom-focus-note,.concert-caption {top:55px;}
+}
+@media(max-width:760px) {
+  .garden-sound-tools {gap:5px;}
+  .garden-sound-tools button {font-size:11px;gap:4px;padding:3px 7px;}
+  .concert-caption {top:46px;font-size:11px;padding:4px 10px;}
+  .flower-owner-card {
+    position:relative;inset:auto!important;max-height:none;width:100%;max-width:none;
+    padding:14px 20px;border-radius:0;border-width:1px 0;box-shadow:none;
+  }
+  .flower-owner-card strong {font-size:15px;margin:4px 0;}
+  .voice-wave {height:34px;margin:6px 0;}
+  .flower-owner-card #flowerReplayButton {margin-top:5px;min-height:28px;padding:3px;}
+  .flower-owner-card #flowerReplayNote {margin-top:3px;}
+  .bloom-focus-note {top:45px;}
+}

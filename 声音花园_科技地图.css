@@ -73,3 +73,30 @@ body {background:radial-gradient(ellipse at 8% 0,#11384d88,transparent 46%),radi
 @media(max-width:850px) {.experience-note {margin-top:0;padding-top:15px;}.map-heading {padding:10px 13px;}.network-status {top:115px;left:24px;}}
 @media(max-width:480px) {.map-heading {top:16px;left:16px;padding:9px 11px;}.map-heading p {font-size:18px;}.map-heading > span {font-size:11px;}.network-status {top:100px;left:20px;font-size:11px;}.map-pin::before {inset:-7px;}.map-pin::after {inset:-4px;}}
 @media(prefers-reduced-motion:reduce) {.map-surface::after,.network-path,.map-pin::before {animation:none;}}
+.map-plane {position:absolute;inset:0;}
+.map-plane .map-marker-layer {overflow:visible;}
+.map-marker {gap:17px;}
+.map-pin {--orbit:33px;}
+.orbit-flower,.arrival-wave {position:absolute;pointer-events:none;border-radius:50%;}
+.orbit-flower {
+  top:50%;left:50%;width:7px;height:7px;
+  transform:translate(-50%,-50%) rotate(var(--angle)) translateX(var(--orbit));
+  background:var(--tint);box-shadow:0 0 0 1.5px #0b1927,0 0 8px 2px var(--tint);
+  animation:flower-signal 3.7s ease-in-out infinite;
+}
+@keyframes flower-signal {50%{box-shadow:0 0 0 1px #0b1927,0 0 5px var(--tint);}}
+.arrival-wave {inset:0;border:1.4px solid var(--node-color);box-shadow:0 0 9px var(--node-color),inset 0 0 6px var(--node-color);}
+.map-pin:has(.arrival-wave) {background:var(--node-color);color:#071624;}
+.location-copy .garden-tally {font-size:12px;letter-spacing:.03em;color:#a6c7da;}
+.location-heading #campusFlowerTotal {color:#a6c7da;font-variant-numeric:tabular-nums;}
+@media(max-width:650px){
+  .map-marker {gap:12px;transform:translate(-14px,-14px);}
+  .map-pin {--orbit:22px;width:28px;height:28px;}
+  .map-pin svg {width:19px;height:19px;}
+  .orbit-flower {width:5px;height:5px;}
+  .pin-label {font-size:12px;padding:4px 7px;}
+  .map-marker:not([data-location="old-gate"]) .pin-label {position:absolute;left:14px;transform:translateX(-50%);white-space:nowrap;}
+  .map-marker[data-location="west-gate"] .pin-label {top:43px;}
+  .map-marker[data-location="new-civil"] .pin-label {bottom:43px;}
+}
+@media(prefers-reduced-motion:reduce){.orbit-flower{animation:none;}}

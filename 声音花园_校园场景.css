@@ -39,6 +39,10 @@ body[data-campus-scene] .flower-swatch.is-texture-fallback::after { display:bloc
 .entry-sound-toggle {display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:4px 10px;border:1px solid #a3f2ff55;border-radius:999px;color:#c7eaf5;background:#0a203d88;font:inherit;font-size:12px;cursor:pointer;}
 .entry-sound-toggle[aria-pressed="false"] {color:#9bafbd;border-color:#97a9bb55;}
 .entry-sound-toggle:focus-visible {outline:2px solid #96eaff;outline-offset:3px;}
+.garden-music { position:absolute; z-index:2; top:clamp(8px,2vw,18px); right:clamp(8px,2vw,20px); background:#0b1c31db; color:#c6f7f6; }
+.garden-music[hidden], .garden-view:not(.is-entered) .garden-music { display:none; }
+.garden-music:hover { border-color:#aefff2; }
+.garden-music[aria-pressed="false"] { color:#d2e2ed; }
 @media(max-width:760px) {
   .intro-actions {flex-direction:row;justify-content:center;gap:8px;margin-top:12px;}
   body[data-campus-scene] .garden-view { display:flex; flex-direction:column; height:auto; min-height:0; }

@@ -9,9 +9,9 @@
   <link rel="icon" href="assets/sound-garden-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="声音花园_排版.css?v=story-2026">
   <link rel="stylesheet" href="声音花园_校园地图.css?v=map-entry-1">
-  <link rel="stylesheet" href="声音花园_科技地图.css?v=map-entry-1">
+  <link rel="stylesheet" href="声音花园_科技地图.css?v=orbit-1">
   <script src="声音花园_校园地点.js?v=map-entry-1" defer></script>
-  <script src="声音花园_校园地图.js?v=map-entry-1" defer></script>
+  <script src="声音花园_校园地图.js?v=orbit-1" defer></script>
 </head>
 <body>
   <svg class="symbol-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -40,7 +40,7 @@
         <h1 id="pageTitle">五秒声音，<br><span class="title-accent">一朵花。</span></h1>
         <p class="page-intro">在清华，种下你的声音。</p>
       </div>
-      <div class="location-heading"><h2>选择地点</h2></div>
+      <div class="location-heading"><h2>选择地点</h2><span id="campusFlowerTotal" aria-live="polite"></span></div>
       <nav class="location-list" aria-label="选择声音花园地点">
         <a class="location-card" data-location="old-gate" href="声音花园_音量条原型.html?location=old-gate#enter">
           <img class="location-sketch location-thumbnail" src="assets/campus/old-gate-digital.png" alt="" loading="lazy">
@@ -62,13 +62,15 @@
 
     <section class="map-panel" aria-label="清华大学交互校园地图">
       <div class="map-surface" id="mapSurface">
+        <div class="map-plane" id="mapPlane">
         <svg id="campusMap" class="campus-map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1200" role="img" aria-labelledby="mapTitle mapDescription">
           <title id="mapTitle">清华大学校园地图，北向上</title>
           <desc id="mapDescription">西门在校园西侧，二校门在西门东偏北的清华路沿线，新土木馆在二校门东北侧。请使用地图上的地点链接或左侧地点列表进入声音花园。</desc>
-          <image href="assets/tsinghua-campus-map.svg?v=map-published-2" width="1440" height="1200"/>
+          <image href="assets/tsinghua-campus-map.svg?v=map-entry-1" width="1440" height="1200"/>
           <g id="campusNetwork" class="campus-network" aria-hidden="true"></g>
         </svg>
         <div class="map-marker-layer" id="mapMarkers" aria-label="地图上的可选地点"></div>
+        </div>
         <div class="map-heading"><p>清华大学</p></div>
         <div class="compass" aria-label="北向上"><span>N</span><svg viewBox="0 0 24 35" aria-hidden="true"><path d="M12 2 21 30 12 24 3 30Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M12 2v22l-9 6Z" fill="currentColor"/></svg></div>
         <div class="map-controls" role="group" aria-label="地图视图控制">
@@ -79,7 +81,7 @@
         </div>
         <div class="map-footer"><div class="map-scale"><span id="scaleDistance">200 米</span><i id="scaleBar"></i></div><span class="map-hint">拖动浏览 · 滚轮缩放</span></div>
       </div>
-      <div class="map-caption"><span><i class="legend-flower" aria-hidden="true"></i>花园入口</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></div>
+      <div class="map-caption"><span><i class="legend-flower" aria-hidden="true"></i>每个光点代表一朵声音花</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></div>
     </section>
   </main>
 
@@ -98,6 +100,6 @@
     <p class="map-license">底图数据 © OpenStreetMap contributors，依据 <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">ODbL</a> 使用。地图经视觉简化，用于作品体验与地点选择。</p>
   </dialog>
   <noscript><p class="noscript-note">请启用 JavaScript 进入花园。</p></noscript>
-  <script src="声音花园_实体按钮.js"></script>
+  <script src="声音花园_实体按钮.js?v=orbit-1" defer></script>
 </body>
 </html>

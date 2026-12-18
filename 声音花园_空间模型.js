@@ -13,7 +13,7 @@ export function campusModel(scene, id, texture) {
   const road = y => (base - horizon) / Math.max(y - horizon, 1);
   const ground = y => road(y / scale);
   const positions = [], finish = [], tracks = [], dust = [];
-  const time = {value: 0}, pulse = {value: -1}, origin = {value: new THREE.Vector2()};
+  const time = {value: 0}, pulse = {value: -1}, origin = {value: new THREE.Vector2()}, ripple = {value:-1};
   const surface = (p, shade, glass) => {
     positions.push(p.x, p.y, p.z);
     finish.push(shade, glass);
@@ -203,7 +203,7 @@ export function campusModel(scene, id, texture) {
   geo.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
   geo.setAttribute("finish",new THREE.Float32BufferAttribute(finish,2));
   const mesh=new THREE.Mesh(geo,new THREE.ShaderMaterial({
-    uniforms:{plate:{value:texture},time,origin,pulse,base:{value:base}, isHall:{value:civil ? 1 : 0}},
+    uniforms:{plate:{value:texture},time,origin,pulse,ripple,base:{value:base}, isHall:{value:civil ? 1 : 0}},
     side:THREE.DoubleSide,
     vertexShader:`
       attribute vec2 finish;
@@ -226,7 +226,7 @@ export function campusModel(scene, id, texture) {
       }`,
     fragmentShader:`
       uniform sampler2D plate;
-      uniform float base,time,pulse,isHall;
+      uniform float base,time,pulse,isHall,ripple;
       uniform vec2 origin;
       varying vec2 coating;
       varying vec3 world;
@@ -257,6 +257,13 @@ export function campusModel(scene, id, texture) {
           col=mix(col,vec3(.022,.065,.132),.52*ground);
           float glint=sin(px.x*.041+time*.7+sin(px.y*.076+time*.4));
           col+=vec3(.025,.062,.08)*ground*pow(max(glint,0.),6.)*col.b;
+          if(ripple>=0.){
+            float delta=length((p-origin)*vec2(1.,2.45))-ripple;
+            float edge=exp(-abs(delta)*.26)+.17*exp(-abs(delta)*.023);
+            float afterglow=exp(-abs(delta+49.)*.11);
+            col+=(vec3(.44,1.,.94)*edge+vec3(.92,.52,.22)*afterglow*.33)
+              *(1.-smoothstep(650.,1520.,ripple))*.79;
+          }
         }else if(coating.y>0.){
           vec3 normal=normalize(cross(dFdx(world),dFdy(world)));
           float gloss=pow(1.-abs(dot(normal,normalize(cameraPosition-world))),2.);
@@ -277,7 +284,14 @@ export function campusModel(scene, id, texture) {
   let seed=137;
   const random=()=> (seed=seed*16807%2147483647)/2147483647;
   for (let i=0;i<(west?46:civil?56:108);i++) dust.push({p:pos(60+random()*1550,240+random()*425,.48+random()*.34),phase:random()*6.28});
-  const size=dust.length+tracks.length*26;
+  // 近景萤火虫共享粒子绘制，每只保留四个渐隐的历史位置。
+  const flies=Array.from({length:32},()=>{
+    const y=438+random()*290;
+    const home=point(45+random()*1310,y,Math.min(.24+random()*.31,ground(y)*.87));
+    return {home,phase:random()*6.28,rate:.64+random()*.65,angle:random()*6.28,
+      trail:Array.from({length:5},()=>home.clone())};
+  });
+  const size=dust.length+tracks.length*26+flies.length*5;
   const sparks=new THREE.BufferGeometry();
   const coords=new THREE.BufferAttribute(new Float32Array(size*3),3);
   const values=new THREE.BufferAttribute(new Float32Array(size*3),3);
@@ -304,9 +318,11 @@ export function campusModel(scene, id, texture) {
   }));
   stars.frustumCulled=false;
   scene.add(stars);
-  const sample = new THREE.Vector3();
-  return {ground, update(t,pixelRatio,flash,age) {
+  const sample = new THREE.Vector3(), target=new THREE.Vector3();
+  let gathering=0;
+  return {ground, update(t,pixelRatio,flash,age,radius,listener,dt) {
     time.value=t;
+    ripple.value=radius;
     pulse.value=flash && age<3.1 ? age : -1;
     if(flash) origin.value.set(flash.x,flash.y);
     stars.material.uniforms.ratio.value=pixelRatio;
@@ -326,6 +342,34 @@ export function campusModel(scene, id, texture) {
         values.setXYZ(k++,j===0?36:lamp===0?19:10,(lamp===0?1.44:.68)*fade,segment===4?1:.16);
       } else values.setXYZ(k++,j===0?28:11,(1-j/26)*fade,color);
     }
+    if(dt!==null) {
+      const energy=listener?.level || 0;
+      gathering=THREE.MathUtils.damp(gathering,listener ? 1 : 0,listener ? 4 : 2.1,dt);
+      for(const fly of flies) {
+        const {home,phase,rate,trail}=fly;
+        const depth=-home.z/focal;
+        const a=phase+t*rate;
+        target.set(home.x+depth*(45*Math.sin(a)+17*Math.sin(2.2*a)),
+          home.y+depth*(29*Math.cos(a*.86)+14*Math.sin(a*1.4)),home.z+depth*32*Math.cos(a*.67));
+        if(listener) {
+          fly.angle+=dt*rate*(1.5+energy*3.3);
+          const r=listener.radius*(1.08+.51*rate+.24*Math.sin(2*a)+.38*energy);
+          sample.set(Math.cos(fly.angle)*r,Math.sin(fly.angle)*r*.79+.26*r,
+            .66*r*Math.sin(fly.angle+phase)).add(listener.center);
+          target.lerp(sample,gathering);
+        }
+        const focus=clamp(1-Math.abs(depth-.35)*3,.32,1);
+        const size=15+7*(1-focus)+8*gathering+energy*6;
+        const power=(.81+.34*Math.sin(a*3.4)+gathering*.52+energy*.79)*focus;
+        for(let j=0;j<trail.length;j++) {
+          const p=trail[j];
+          p.lerp(j ? trail[j-1] : target,1-Math.exp(-dt*(j ? 19 : listener ? 6*rate : 2.4*rate)));
+          coords.setXYZ(k,p.x,p.y,p.z);
+          values.setXYZ(k++,size*(1-j*.135),power*(j ? .32-j*.055 : 1),phase>3.3 ? .08 : .95);
+        }
+      }
+    }
+    sparks.setDrawRange(0,k);
     coords.needsUpdate=values.needsUpdate=true;
   }};
 }

@@ -1,6 +1,6 @@
 import * as THREE from "./assets/three-0.170.0/three.module.min.js";
-import {campusModel,focal} from "./声音花园_空间模型.js?v=wind-1";
-import {createBloom} from "./声音花园_立体花朵.js?v=wind-1";
+import {campusModel,focal} from "./声音花园_空间模型.js?v=concert-1";
+import {createBloom} from "./声音花园_立体花朵.js?v=concert-1";
 import {followVoice} from "./声音花园_风与声.js";
 
 // 只读画面的现有花位、录音状态和镜头。所有命中、回听和设备指令仍由原页面处理。
@@ -34,6 +34,7 @@ async function start() {
   scene.background=new THREE.Color(0x142735);
   const camera=new THREE.PerspectiveCamera(2*Math.atan(400/focal)*180/Math.PI,1.75,10,6000);
   const flowers=new Map();
+  const listener={center:new THREE.Vector3(),radius:0,level:0};
   const bindings=new AbortController();
   const options={signal:bindings.signal};
   let running=true, texture, model, resize, changes, visibility;
@@ -118,7 +119,8 @@ async function start() {
     const frameX=shift*1.46;
     camera.setViewOffset(1400,800,box.x-frameX,box.y+arrival*7,box.width,box.height);
     const age=flash ? t-flash.born : Infinity;
-    model.update(t,canvas.width/box.width,still?null:flash,age);
+    const radius=!still && !busy && age>=.82 && age<4.65 ? (age-.82)*460 : -1;
+    let listening=false;
     for(const flower of flowers.values()) {
       const playing=flower.node?.classList.contains("is-playing") && replay && !replay.paused && !replay.ended;
       const active=flower.node?.matches(":hover,:focus-visible");
@@ -128,9 +130,29 @@ async function start() {
         if(!live || busy) flower.levels.fill(0);
         else followVoice(flower.levels,flower.track,playing ? replay.currentTime : null,dt);
       }
+      // 距离与地面着色器的波前一致，沿根部传导，花冠略滞后并向新花倾斜。
+      let light=live ? window.soundGardenConcert?.light(flower.id) || 0 : 0;
+      let lean=0;
+      if(radius>=0 && flower.id!==flash.id) {
+        const dx=flash.x-flower.x, distance=Math.hypot(dx,2.45*(flash.y-flower.y));
+        const delay=(radius-distance)/460;
+        if(delay>0 && delay<1.2) {
+          const damp=Math.exp(-delay*3.1), near=1-.56*Math.min(1,distance/1200);
+          light=Math.max(light,(.65+.35*near)*damp*1.6);
+          lean=dx/distance*near*Math.sin(delay*6.7)*Math.exp(-delay*2.2);
+        }
+      }
       flower.update(t,still?Infinity:t-flower.born,!panorama && active,shift,frameX,
-        live ? flower.levels : null,live && playing ? replay.currentTime : null);
+        live ? flower.levels : null,live && playing ? replay.currentTime : null,light,lean);
+      if(live && playing && !busy) {
+        flower.head.getWorldPosition(listener.center);
+        listener.radius=flower.root.scale.x;
+        listener.level=flower.levels[0];
+        listening=true;
+      }
     }
+    model.update(t,canvas.width/box.width,still?null:flash,age,radius,
+      listening ? listener : null, still || busy ? null : Math.min(dt,.12));
     renderer.render(scene,camera);
     if(failedProgram || context.isContextLost()) throw new Error("WebGL rendering failed");
   }

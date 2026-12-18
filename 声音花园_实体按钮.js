@@ -6,21 +6,34 @@
   function handle(command) {
     const destination = targets[command];
     if (destination && document.getElementById("campusMap")) {
-      if (!document.querySelector("dialog[open]")) location.href = window.soundGardenCampus.gardenUrl(destination);
+      if (!document.querySelector("dialog[open]")) {
+        document.querySelector(`.location-card[data-location="${destination}"]`)?.click();
+      }
       return;
     }
     const intro = document.getElementById("canvasIntro");
     const garden = document.getElementById("gardenView");
     if (!intro || !garden || garden.hidden ||
-        document.querySelector('dialog[open], [role="dialog"]:not([hidden])')) return;
+        document.querySelector('dialog[open], [role="dialog"]:not([hidden]):not(#creatorEntry)')) return;
 
-    if (!intro.hidden) {
-      if (destination && destination === window.soundGardenScene?.active?.id) {
-        document.getElementById("enterGardenButton")?.click();
+    const creatorEntry = document.getElementById("creatorEntry");
+    if (creatorEntry && !creatorEntry.hidden) {
+      if (command === "PLANT" && intro.hidden) {
+        document.getElementById("creatorEntryForm")?.requestSubmit();
       }
       return;
     }
-    if (command === "PLANT") document.getElementById("gardenRecordButton")?.click();
+
+    // 同一地点键在开场页负责进入，在花园内负责返回。录音和存档时保留当前页面。
+    const samePlace = destination && destination === window.soundGardenScene?.active?.id;
+    if (!intro.hidden) {
+      if (samePlace) document.getElementById("enterGardenButton")?.click();
+      return;
+    }
+    const recordButton = document.getElementById("gardenRecordButton");
+    if (!recordButton || recordButton.disabled) return;
+    if (samePlace) document.getElementById("campusHome")?.click();
+    if (command === "PLANT") recordButton.click();
   }
   async function poll() {
     try {

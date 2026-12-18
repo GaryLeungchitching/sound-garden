@@ -638,9 +638,10 @@
   <link rel="stylesheet" href="声音花园_历史展馆.css?v=map-entry-1">
   <link rel="stylesheet" href="声音花园_花型.css?v=map-entry-1">
   <link rel="stylesheet" href="声音花园_校园导航.css">
-  <link rel="stylesheet" href="声音花园_校园场景.css?v=depth-1">
+  <link rel="stylesheet" href="声音花园_校园场景.css?v=music-1">
   <link rel="stylesheet" href="声音花园_创作故事.css?v=screening-1">
   <link rel="stylesheet" href="声音花园_概念宣传片.css?v=1">
+  <link rel="stylesheet" href="声音花园_花园互动.css?v=1">
 </head>
 <body>
   <main class="page">
@@ -668,20 +669,37 @@
         <svg id="gardenCanvas" class="garden-canvas" viewBox="0 0 1400 800" role="group" aria-label="声音花园">
           <image id="gardenBackground" width="1400" height="800" preserveAspectRatio="xMidYMid slice" hidden/>
           <defs>
+            <clipPath id="concertBounds"><rect width="1400" height="800"/></clipPath>
             <radialGradient id="gardenGlow"><stop stop-color="#fffef2" stop-opacity=".9"/><stop offset="1" stop-color="#d8fcff" stop-opacity="0"/></radialGradient>
           </defs>
           <defs><linearGradient id="gardenGroundContrast" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#091327" stop-opacity="0"/><stop offset="1" stop-color="#091327" stop-opacity=".50"/></linearGradient></defs>
           <rect class="garden-ground-contrast" x="0" y="480" width="1400" height="320" fill="url(#gardenGroundContrast)" pointer-events="none"/>
           <g id="gardenPlants"></g>
+          <g id="gardenConcertLight" clip-path="url(#concertBounds)" aria-hidden="true" pointer-events="none"></g>
           <g id="flowerFocus" aria-hidden="true" pointer-events="none"></g>
         </svg>
-        <div class="flower-owner-card" id="flowerOwnerCard" role="region" aria-label="花朵声音回听" hidden><button id="flowerCardClose" class="flower-card-close" type="button" aria-label="关闭回听卡片">×</button><strong id="flowerOwnerName"></strong><small id="flowerOwnerTime"></small><button id="flowerReplayButton" type="button" aria-pressed="false">▶ 播放录音</button><small id="flowerReplayNote" role="status"></small></div>
+        <div class="flower-owner-card" id="flowerOwnerCard" role="region" aria-label="花朵声音档案" hidden>
+          <button id="flowerCardClose" class="flower-card-close" type="button" aria-label="关闭回听卡片">×</button>
+          <div class="voice-code">声音档案 <b id="flowerSerial"></b></div>
+          <strong id="flowerOwnerName"></strong>
+          <div class="voice-origin"><span id="flowerPlace"></span><time id="flowerOwnerTime"></time></div>
+          <div id="flowerDetails">
+            <svg class="voice-wave" viewBox="0 0 240 40" preserveAspectRatio="none" aria-label="本次录音波形" role="img">
+              <defs><clipPath id="waveMask"><rect id="waveProgress" width="0" height="40"/></clipPath></defs>
+              <path id="voiceSamples" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <use href="#voiceSamples" clip-path="url(#waveMask)" color="white"/>
+            </svg>
+            <div class="voice-stats"><span id="flowerPitch"></span><span id="flowerLevel"></span><span id="flowerDuration"></span></div>
+          </div>
+          <button id="flowerReplayButton" type="button" aria-pressed="false">▶ 播放录音</button>
+          <small id="flowerReplayNote" role="status"></small>
+        </div>
         <div class="bloom-focus-note" id="bloomFocusNote" role="status" hidden><span>花开了。点击回听。</span><button id="bloomFocusReset" type="button">看全景</button></div>
         <div class="canvas-intro" id="canvasIntro" role="region" aria-label="声音花园开场">
           <div class="intro-content">
             <span class="canvas-kicker">声音花园</span>
             <h1><span class="intro-title-line">五秒声音，</span><em class="intro-title-line">一朵花。</em></h1>
-            <div class="intro-actions"><button class="enter-button" id="enterGardenButton" type="button"><span>进入花园</span><span aria-hidden="true">↗</span></button><button class="entry-sound-toggle" id="entrySoundToggle" type="button" aria-pressed="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m11 4-6 5H2v6h3l6 5V4ZM15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/></svg><span>音效开启</span></button></div>
+            <div class="intro-actions"><button class="enter-button" id="enterGardenButton" type="button" disabled><span>进入花园</span><span aria-hidden="true">↗</span></button><button class="entry-sound-toggle" id="entrySoundToggle" type="button" aria-pressed="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m11 4-6 5H2v6h3l6 5V4ZM15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/></svg><span>音效开启</span></button></div>
           </div>
           <span class="intro-ripple" aria-hidden="true"></span>
           <div class="bloom-transition" aria-hidden="true">
@@ -698,6 +716,17 @@
             </svg>
           </div>
         </div>
+        <div class="garden-sound-tools">
+          <button class="entry-sound-toggle concert-control" id="gardenConcert" type="button" aria-pressed="false" disabled hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17V6l11-3v12M9 10l11-3"/><ellipse cx="6" cy="17" rx="3" ry="2.5"/><ellipse cx="17" cy="15" rx="3" ry="2.5"/></svg>
+            <span>聆听花园</span>
+          </button>
+          <button class="entry-sound-toggle garden-music" id="gardenMusicToggle" type="button" aria-label="背景音乐" aria-pressed="false" hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4m4.5-8v12M12 3v18m4.5-14v10M21 10v4"/></svg>
+          <span>开启音乐</span>
+          </button>
+        </div>
+        <div class="concert-caption" id="concertCaption" role="status" hidden></div>
         <div class="canvas-meta"><span id="gardenCount">0 朵</span></div>
       </div>
       <aside class="garden-sidebar" aria-label="花园操作">
@@ -1087,13 +1116,17 @@
   <script src="声音花园_花型.js"></script>
   <script src="声音花园_声纹纹理.js?v=map-entry-1"></script>
   <script src="声音花园_植物渲染.js?v=map-entry-1"></script>
-  <script src="声音花园_录音分析.js?v=map-entry-1"></script>
   <script src="声音花园_花朵回听.js?v=map-entry-1"></script>
-  <script src="声音花园_共创画布.js?v=wind-1"></script>
+  <script src="声音花园_声音档案.js?v=1"></script>
+  <script src="声音花园_合奏.js?v=1"></script>
+  <script src="声音花园_背景音乐.js?v=concert-1"></script>
+  <script src="声音花园_共创画布.js?v=concert-1"></script>
+  <!-- 画布订阅 garden:archive 后再读本机档案，避免快速读取时漏掉首次通知。 -->
+  <script src="声音花园_录音分析.js?v=map-entry-1"></script>
   <script src="声音花园_创作故事.js?v=screening-2"></script>
   <script src="声音花园_未来演示.js?v=screening-1"></script>
   <script src="声音花园_历史展馆.js?v=depth-1"></script>
-  <script src="声音花园_实体按钮.js"></script>
-  <script type="module" src="声音花园_立体画面.js?v=wind-1"></script>
+  <script src="声音花园_实体按钮.js?v=orbit-1"></script>
+  <script type="module" src="声音花园_立体画面.js?v=concert-1"></script>
 </body>
 </html>

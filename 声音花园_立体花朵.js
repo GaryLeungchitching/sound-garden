@@ -1,5 +1,5 @@
 import * as THREE from "./assets/three-0.170.0/three.module.min.js";
-import {point} from "./声音花园_空间模型.js?v=wind-1";
+import {point} from "./声音花园_空间模型.js?v=concert-1";
 import {gust} from "./声音花园_风与声.js";
 
 const {sin, cos, PI, pow} = Math;
@@ -305,7 +305,8 @@ export function createBloom(flower,ground) {
   const phase=hash%271*.061;
   const neutral=new Float32Array(9);
   let phaseAtStop=0;
-  return {root,update(t,age,active,eyeX=0,frameX=0,levels=null,seconds=null) {
+  return {root,head,id:flower.id,x:flower.x,y:flower.y,
+    update(t,age,active,eyeX=0,frameX=0,levels=null,seconds=null,light=0,lean=0) {
     // 抵消侧移在不同纵深的投影差，花位、定位框和原有 SVG 热区始终同轴。
     root.position.x=anchorX+eyeX-frameX*d;
     const growth=smooth(age,0,.88);
@@ -319,10 +320,10 @@ export function createBloom(flower,ground) {
     uniforms.historyLevel.value=levels || neutral;
     uniforms.playPhase.value=levels ? phaseAtStop*3.2 : 0;
     uniforms.voiceLight.value=voice;
-    uniforms.beat.value=Math.max(active ? .19 : 0,1-smooth(age,1.1,2.8));
+    uniforms.beat.value=Math.max(active ? .19 : 0,1-smooth(age,1.1,2.8),light);
     uniforms.opening.value=opening;
     // 整株以根为轴。茎先迎风，叶面翻转，花瓣再舒展，始终保留原点击范围。
-    shaft.rotation.set(.032*stemWind,0,-.103*stemWind);
+    shaft.rotation.set(.032*stemWind,0,-.103*stemWind-.21*lean);
     for(let j=0;j<leaves.length;j++) {
       const side=j ? 1 : -1;
       leaves[j].rotation.set(leafWind*.19,side*leafWind*.23,-leafWind*.18+side*.044*petalWind);
@@ -332,9 +333,10 @@ export function createBloom(flower,ground) {
     uniforms.castTip.value.set(sx+.51*sy* cos(shaft.rotation.x),sy*(.49*cos(shaft.rotation.x)-sin(shaft.rotation.x)));
     stem.scale.y=height*Math.max(.001,growth);
     head.position.y=height*growth;
-    head.scale.setScalar(Math.max(.001,opening*(1+.013*breath)+.055*sin(opening*PI)));
+    head.scale.setScalar(Math.max(.001,opening*(1+.013*breath+.054*light)+.055*sin(opening*PI)));
+    glow.scale.setScalar(1.28+.52*light);
     head.rotation.set((form.id==="cup" ? .32 : -.13)+petalWind*.072,
-      (700-flower.x)*.00077+.082*sin(t*.66+phase)+.086*petalWind,
+      (700-flower.x)*.00077+.082*sin(t*.66+phase)+.086*petalWind+.29*lean,
       angle+.024*sin(t*.88+phase)+.12*(stemWind-petalWind));
     pool.scale.x=.98+.11*uniforms.beat.value+.10*voice;
     core.color.setRGB(1,.8+.17*breath+.17*voice,.41+.32*breath+.51*voice);

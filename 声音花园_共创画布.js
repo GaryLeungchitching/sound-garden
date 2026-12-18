@@ -8,8 +8,7 @@
   const gardenCanvas = document.getElementById("gardenCanvas");
   const canvasWrap = document.querySelector(".garden-canvas-wrap");
   const ownerCard = document.getElementById("flowerOwnerCard");
-  const ownerName = document.getElementById("flowerOwnerName");
-  const ownerTime = document.getElementById("flowerOwnerTime");
+  const concertButton = document.getElementById("gardenConcert");
   const focusLayer = document.getElementById("flowerFocus");
   const focusNote = document.getElementById("bloomFocusNote");
   let focusTimer=null, cameraFrame=null;
@@ -23,6 +22,10 @@
     tab: document.getElementById(`${name}Tab`)
   }]));
   const gardenView = pages.garden.view;
+  document.getElementById("campusHome")?.addEventListener("click", event => {
+    if (!SCENE || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    try { sessionStorage.setItem("garden-return", SCENE.id); } catch { /* 正常返回地图 */ }
+  });
   const recordButton = document.getElementById("gardenRecordButton");
   const cancelButton = document.getElementById("gardenCancelButton");
   const resetButton = document.getElementById("resetGardenButton");
@@ -38,6 +41,7 @@
   let initialized = false;
   let canvasFull = false;
   let bloomAudioContext = null;
+  let bloomOutput = null;
   let previewMode = false;
   const previewButton = document.getElementById("scenePreviewButton");
   const previewSessions = new Map();
@@ -45,7 +49,7 @@
     const id=`preview-${index}`;
     const pitch=Math.round(70*Math.pow(1200/70,index/Math.max(1,SCENE.slots.length-1)));
     const form=Object.keys(window.soundGardenForms)[index%4];
-    previewSessions.set(id,{id,name:`模拟 · ${pitch} Hz`,createdAt:new Date().toISOString(),flowerForm:form,
+    previewSessions.set(id,{id,name:`模拟 · ${pitch} Hz`,previewPitch:pitch,createdAt:new Date().toISOString(),flowerForm:form,
       summary:{...window.soundGardenScene.colorsFor(pitch,pitch,pitch),flowerSize:105+index%3*16}});
     return {id,x,y,form,size:105+index%3*16};
   }) : [];
@@ -76,6 +80,8 @@
     const pattern = patterns[window.soundGardenForm(formId).id];
     const now = context.currentTime + 1.02;
     const master = context.createGain();
+    bloomOutput?.disconnect();
+    bloomOutput = master;
     master.gain.setValueAtTime(.0001, now);
     master.gain.exponentialRampToValueAtTime(.16, now + .12);
     master.gain.exponentialRampToValueAtTime(.0001, now + pattern.duration + .08);
@@ -97,6 +103,7 @@
   }
 
   function hideOwnerCard() {
+    window.soundGardenConcert?.stop();
     ownerCard.hidden = true;
     window.soundGardenReplay?.clear();
     selectedPlant?.classList.remove("is-playing");
@@ -140,21 +147,24 @@
     const session = (previewMode ? previewSessions : sessionsById).get(decodeURIComponent(plant.dataset.sessionId));
     if (!session) return;
     hideOwnerCard();
+    bloomOutput?.disconnect();
     selectedPlant=plant;
-    ownerName.textContent = session.name || "无署名";
-    ownerTime.textContent = new Date(session.createdAt).toLocaleString("zh-CN", { hour12: false });
+    window.soundGardenCard.fill(session, previewMode);
     const bounds = canvasWrap.getBoundingClientRect();
-    const cardWidth=Math.min(266,bounds.width-20);
-    ownerCard.style.width=`${cardWidth}px`;
-    ownerCard.style.left = `${Math.max(10, Math.min(clientX - bounds.left + 12, bounds.width - cardWidth-10))}px`;
-    ownerCard.style.top = `${Math.max(10, Math.min(clientY - bounds.top - 180, bounds.height - 190))}px`;
     ownerCard.hidden = false;
     window.soundGardenReplay?.open(session,autoplay);
+    const w=ownerCard.offsetWidth, h=ownerCard.offsetHeight;
+    const x=clientX-bounds.left, y=clientY-bounds.top;
+    const gap=Math.min(148,bounds.width*.125);
+    const side=x+w+gap+10<bounds.width ? x+gap : x-w-gap;
+    ownerCard.style.left = Math.max(8, Math.min(side, bounds.width-w-8)) + "px";
+    ownerCard.style.top = Math.max(8, Math.min(y-h*.85, bounds.height-h-8)) + "px";
   }
 
   enterButton.addEventListener("click", () => {
     armBloomSound();
     window.soundGardenEntrySound?.play();
+    window.soundGardenMusic?.prepare(bloomAudioContext);
     enterButton.disabled = true;
     intro.classList.add("is-leaving");
     window.setTimeout(() => {
@@ -183,7 +193,9 @@
   }
 
   function save() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(placements)); localStorage.setItem(FULL_KEY, canvasFull ? "1" : "0"); }
+    // 地图只需要画布上的花色，不复制姓名、录音或分析数据。
+    const saved = placements.map(item => ({...item, rgb:sessionsById.get(String(item.id))?.summary.rgb}));
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); localStorage.setItem(FULL_KEY, canvasFull ? "1" : "0"); }
     catch (error) { console.warn("声音花园：画布位置未能保存", error); }
   }
 
@@ -313,6 +325,35 @@
       </g></g></g></g>`;
   }
 
+  function updateConcertButton() {
+    if (!SCENE || !window.soundGardenConcert) return;
+    const empty = !previewMode && !placements.length;
+    concertButton.hidden = false;
+    concertButton.disabled = captureBusy || empty;
+    concertButton.title = empty ? "种下第一朵花或预览花色后即可聆听" :
+      previewMode ? "用模拟花色试听合奏" : "让每朵花的音高、响度和位置组成旋律";
+  }
+
+  concertButton.addEventListener("click", () => {
+    const concert = window.soundGardenConcert;
+    if (concert.active) { concert.stop(); return; }
+    if (captureBusy || !document.getElementById("creatorEntry").hidden || !intro.hidden) return;
+    const source = previewMode ? previewSessions : sessionsById;
+    const voices = (previewMode ? previewPlacements : placements).flatMap(item => {
+      const session = source.get(String(item.id));
+      if (!session) return [];
+      const { medianPitch, averageLevel, rgb } = session.summary;
+      return [{ ...head(item), id:String(item.id), form:item.form, rgb,
+        pitch:previewMode ? session.previewPitch : medianPitch,
+        level:previewMode ? 55 : averageLevel }];
+    });
+    hideOwnerCard();
+    stopFocus();
+    armBloomSound();
+    bloomOutput?.disconnect();
+    concert.play(bloomAudioContext, voices, previewMode);
+  });
+
   function render(animateId = null) {
     hideOwnerCard();
     stopFocus();
@@ -324,6 +365,7 @@
     previewButton.setAttribute("aria-pressed",String(previewMode));
     previewButton.textContent=previewMode ? "结束预览" : "预览花色";
     archiveButton.disabled = !initialized;
+    updateConcertButton();
   }
 
   function addFlower(session, animate = true) {
@@ -425,6 +467,7 @@
   });
 
   window.addEventListener("garden:archive", event => initialize(event.detail));
+  enterButton.disabled = false;
   if (SCENE) window.soundGardenVisuals.ready.then(()=>render());
   window.addEventListener("garden:arm-sound", armBloomSound);
   window.addEventListener("garden:added", event => { if (addFlower(event.detail)) playBloomSound(event.detail.flowerForm); });
@@ -440,7 +483,8 @@
     if (!canvasFull || state !== "idle") { status.textContent = title; detail.textContent = message; }
     const busy = state === "waiting" || state === "listening";
     captureBusy=busy;
-    if(busy) { hideOwnerCard(); stopFocus(); }
+    if(busy) { bloomOutput?.disconnect(); hideOwnerCard(); stopFocus(); }
+    updateConcertButton();
     const cancellable = state === "listening" || title === "等待麦克风授权";
     recordButton.disabled = busy;
     previewButton.disabled = busy;
@@ -480,5 +524,7 @@
   document.getElementById("bloomFocusReset").addEventListener("click",stopFocus);
   window.addEventListener("garden:flower-playback",event=>selectedPlant?.classList.toggle("is-playing",event.detail));
   document.addEventListener("keydown", event => { if (event.key === "Escape") { const plant=selectedPlant; hideOwnerCard(); stopFocus(); plant?.focus(); } });
-  window.addEventListener("pagehide", () => { if (bloomAudioContext) void bloomAudioContext.close().catch(() => {}); });
+  window.addEventListener("pagehide", event => {
+    if (!event.persisted && bloomAudioContext) void bloomAudioContext.close().catch(() => {});
+  });
 })();

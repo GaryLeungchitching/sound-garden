@@ -24,6 +24,70 @@
     return { link, point, position: campus.project(point.longitude, point.latitude) };
   });
 
+  // 旧版画布只保存花位。首次查看时按画布上的 ID 补读花色，清空过的画布保持为空。
+  function oldColors(id, flowers) {
+    return new Promise(resolve => {
+      const request = indexedDB.open("sound-garden-archive:campus:" + id);
+      request.onupgradeneeded = () => request.transaction.abort();
+      request.onblocked = request.onerror = () => resolve(flowers);
+      request.onsuccess = () => {
+        const db = request.result;
+        try {
+          const tx = db.transaction("sessions", "readonly");
+          for (const item of flowers) {
+            const read = tx.objectStore("sessions").get(item.id);
+            read.onsuccess = () => { item.rgb = read.result?.summary?.rgb; };
+          }
+          tx.oncomplete = tx.onabort = () => resolve(flowers);
+        } catch { resolve(flowers); }
+        finally { db.close(); }
+      };
+    });
+  }
+  const canvasPrefix = "sound-garden-canvas-v1:campus:";
+  let revision = 0;
+  async function paintFlowers() {
+    const token = ++revision;
+    const gardens = await Promise.all(markers.map(async ({point}) => {
+      let items = [];
+      try {
+        const saved = JSON.parse(localStorage.getItem(canvasPrefix + point.id) || "[]");
+        items = saved.filter(f => Number.isInteger(f?.id)).slice(0, point.id === "new-civil" ? 6 : 9);
+        if (items.some(f => !f.rgb)) await oldColors(point.id, items);
+      } catch { /* 浏览器禁用存储时仍保留地图入口 */ }
+      return items;
+    }));
+    if (token !== revision) return;
+    let total = 0;
+    markers.forEach(({link,point}, i) => {
+      const flowers = gardens[i];
+      total += flowers.length;
+      const copy = cards.find(card => card.dataset.location === point.id).querySelector(".location-copy");
+      const info = copy.querySelector(".garden-tally") || document.createElement("span");
+      info.className = "garden-tally";
+      info.textContent = flowers.length ? `已种下 ${flowers.length} 朵` : "等待播种";
+      copy.append(info);
+      link.setAttribute("aria-label", `进入${point.name}花园，${info.textContent}`);
+      const pin = link.querySelector(".map-pin");
+      pin.querySelectorAll(".orbit-flower").forEach(node => node.remove());
+      flowers.forEach(({rgb}, j) => {
+        const dot = document.createElement("i");
+        dot.className = "orbit-flower";
+        dot.setAttribute("aria-hidden", "true");
+        const color = Array.isArray(rgb) && rgb.length === 3 && rgb.every(Number.isFinite)
+          ? "rgb(" + rgb.join(" ") + ")" : point.accent;
+        dot.style.setProperty("--tint", color);
+        // 右侧留给地名，光点依播种次序环绕坐标。
+        dot.style.setProperty("--angle", (flowers.length === 1 ? -90 : 48 + j * 264 / (flowers.length - 1)) + "deg");
+        dot.style.animationDelay = -j * .37 + "s";
+        pin.append(dot);
+      });
+    });
+    document.getElementById("campusFlowerTotal").textContent = `共 ${total} 朵声音花`;
+  }
+  paintFlowers();
+  window.addEventListener("storage", e => { if (!e.key || e.key.startsWith(canvasPrefix)) paintFlowers(); });
+
   // 连线与地点使用同一地理投影；它表示作品关联，不修改道路与地标位置。
   const network=document.getElementById("campusNetwork");
   if(network) {
@@ -39,7 +103,9 @@
   }
   cards.forEach(card=>{const point=locations.find(p=>p.id===card.dataset.location);if(point)card.style.setProperty("--node-color",point.accent);});
 
+  let departing = false;
   function highlight(id) {
+    if (departing) return;
     activeId = id;
     for (const element of [...cards, ...markers.map(m => m.link)]) {
       element.classList.toggle("is-active", element.dataset.location === activeId);
@@ -48,10 +114,51 @@
   for (const element of [...cards, ...markers.map(m => m.link)]) {
     element.addEventListener("pointerenter", () => highlight(element.dataset.location));
     element.addEventListener("focus", () => highlight(element.dataset.location));
+    element.addEventListener("click", event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      event.preventDefault();
+      if (departing) return;
+      const flight = travel(element.dataset.location, false);
+      departing = true;
+      if (flight) setTimeout(() => location.assign(element.href), 620);
+      else location.assign(element.href);
+    });
   }
   if (locations.some(p => p.id === activeId)) highlight(activeId);
 
+  const plane = document.getElementById("mapPlane");
+  let flight = null;
+  function travel(id, back) {
+    const marker = markers.find(m => m.point.id === id);
+    if (!marker || !plane.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+    flight?.cancel();
+    highlight(id);
+    if (marker.link.hidden) {
+      Object.assign(view, { x:0, y:0, width:campus.width, height:campus.height });
+      render();
+    }
+    const x = parseFloat(marker.link.style.left), y = parseFloat(marker.link.style.top);
+    if (!Number.isFinite(x + y)) return false;
+    const dx = surface.clientWidth / 2 - x, dy = surface.clientHeight / 2 - y;
+    plane.style.transformOrigin = x + "px " + y + "px";
+    const near = `translate(${dx}px,${dy}px) scale(2.25)`;
+    const pulse = document.createElement("i");
+    pulse.className = "arrival-wave";
+    marker.link.querySelector(".map-pin").append(pulse);
+    pulse.animate([{transform:"scale(.55)",opacity:1},{transform:"scale(7)",opacity:0}],
+      {duration:620,easing:"ease-out",direction:back ? "reverse" : "normal"}).onfinish = () => pulse.remove();
+    const animation = plane.animate([
+      { transform:"none", offset:0 }, { transform:"none", offset:.15 },
+      { transform:near, offset:1 }
+    ], { duration:620, direction:back ? "reverse" : "normal", easing:"cubic-bezier(.46,0,.4,1)", fill:back ? "none" : "forwards" });
+    flight = animation;
+    animation.onfinish = () => {
+      if (back && flight === animation) { flight = null; updateMarkers(); }
+    };
+    return true;
+  }
   function updateMarkers() {
+    if (flight?.playState === "running") return;
     const matrix = svg.getScreenCTM();
     if (!matrix) return;
     const bounds = surface.getBoundingClientRect();
@@ -154,7 +261,15 @@
   surface.addEventListener("pointercancel", endPointer);
   surface.addEventListener("lostpointercapture", endPointer);
   new ResizeObserver(updateMarkers).observe(surface);
-  window.addEventListener("pageshow", updateMarkers);
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) {
+      departing = false;
+      flight?.cancel();
+      flight = null;
+      paintFlowers();
+    }
+    updateMarkers();
+  });
 
   const dialog = document.getElementById("mapInfo");
   document.getElementById("openMapInfo").addEventListener("click", () => dialog.showModal());
@@ -164,4 +279,9 @@
     if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
   });
   render();
+  try {
+    const from = sessionStorage.getItem("garden-return");
+    sessionStorage.removeItem("garden-return");
+    if (from) travel(from, true);
+  } catch { /* 正常显示全图 */ }
 })();
